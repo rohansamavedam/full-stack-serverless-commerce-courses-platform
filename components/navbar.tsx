@@ -6,6 +6,7 @@ import { useState } from 'react';
 export default function Navbar() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const isActive = (path: string) => {
     return router.pathname === path ? "underline text-sm" : "text-sm";
@@ -41,9 +42,12 @@ export default function Navbar() {
 
         {/* Right: Cart and Burger Menu */}
         <div className="flex items-center space-x-4">
-          <Link href="/cart" className="text-sm">
+          <button
+            className="text-sm"
+            onClick={() => setIsCartOpen(!isCartOpen)}
+          >
             Cart (1)
-          </Link>
+          </button>
           {/* Burger Menu */}
           <button
             className="md:hidden text-gray-800"
@@ -68,6 +72,26 @@ export default function Navbar() {
           </Link>
         </div>
       )}
+
+      {/* Cart Side Tab */}
+      <div
+        className={`fixed top-0 right-0 h-full bg-white shadow-lg transform ${
+          isCartOpen ? "translate-x-0" : "translate-x-full"
+        } transition-transform duration-300 ease-in-out z-50 w-80`}
+      >
+        <div className="flex items-center bg-black justify-between px-4 py-4">
+          <h2 className="text-lg font-bold text-white">Cart</h2>
+          <button
+            className="text-white"
+            onClick={() => setIsCartOpen(false)}
+          >
+            ✕
+          </button>
+        </div>
+        <div className="p-4">
+          <p>No items in the cart yet.</p>
+        </div>
+      </div>
     </header>
   );
 }

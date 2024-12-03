@@ -9,9 +9,12 @@ export default function Navbar() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const isActive = (path: string) => {
-    return router.pathname === path ? "underline text-sm" : "text-sm";
+    if (path === "/") {
+      return router.pathname === path ? "underline text-sm" : "text-sm";
+    }
+    return router.pathname.startsWith(path) ? "underline text-sm" : "text-sm";
   };
-
+  
   return (
     <header className="bg-white sticky top-0 z-50">
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
@@ -19,8 +22,8 @@ export default function Navbar() {
         <div className="flex items-center space-x-6">
           <Image
             alt="Shiva Kailash Logo"
-            height={60}
-            width={50}
+            height={50}
+            width={60}
             src="/shivakailash.jpg"
             className="rounded-md"
           />

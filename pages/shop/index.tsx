@@ -1,13 +1,10 @@
 import Link from 'next/link';
+import { useShop } from '@/context/ShopContext';
 
 export default function Shop() {
-  const products = [
-    { id: 1, name: 'Saligram stone', price: 80.00, image: '/dummyproduct.png', description: 'A beautiful spiritual bracelet.' },
-    { id: 2, name: 'Rudraksha', price: 110.00, image: '/dummyproduct.png', description: 'A unique spiritual pendant.' },
-    { id: 3, name: 'Mercury ball', price: 80.00, image: '/dummyproduct.png', description: 'A set of meditation beads.' },
-    { id: 4, name: 'Spatik ball', price: 90.00, image: '/dummyproduct.png', description: 'A set of meditation beads.' },
-    { id: 5, name: 'Sri Yantra', price: 80.00, image: '/dummyproduct.png', description: 'A set of meditation beads.' },
-  ];
+  const { products } = useShop();
+
+  if (!products.length) return <p>Loading...</p>;
 
   return (
     <div className="px-20 py-10">

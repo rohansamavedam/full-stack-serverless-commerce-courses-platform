@@ -7,9 +7,8 @@ import SideCart from './sidecart';
 
 export default function Navbar() {
   const router = useRouter();
-  const { cart, isCartOpen, toggleCart } = useShop();
+  const { cart, toggleCart } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // const [isCartOpen, setIsCartOpen] = useState(false);
 
   const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
 
@@ -32,13 +31,16 @@ export default function Navbar() {
             src="/shivakailash.jpg"
             className="rounded-md"
           />
-          <span className="text-sm">Shiva Kailash Shambho</span>
+          <Link href="/" className={isActive("/")}>
+            Shiva Kailash Shambho
+          </Link>
+          {/* <span className="text-sm">Shiva Kailash Shambho</span> */}
         </div>
 
         {/* Center: Navigation Links */}
         <div className="hidden md:flex space-x-6 ml-[-140px]">
-          <Link href="/" className={isActive("/")}>
-            Home
+          <Link href="/about" className={isActive("/about")}>
+            About
           </Link>
           <Link href="/shop" className={isActive("/shop")}>
             Shop

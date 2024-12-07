@@ -2,11 +2,16 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
+import { useShop } from '@/context/ShopContext';
+import SideCart from './sidecart';
 
 export default function Navbar() {
   const router = useRouter();
+  const { cart, isCartOpen, toggleCart } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  // const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
 
   const isActive = (path: string) => {
     if (path === "/") {
@@ -47,9 +52,9 @@ export default function Navbar() {
         <div className="flex items-center space-x-4">
           <button
             className="text-sm"
-            onClick={() => setIsCartOpen(!isCartOpen)}
+            onClick={toggleCart}
           >
-            Cart (1)
+            Cart ({totalItems})
           </button>
           {/* Burger Menu */}
           <button
@@ -77,24 +82,7 @@ export default function Navbar() {
       )}
 
       {/* Cart Side Tab */}
-      <div
-        className={`fixed top-0 right-0 h-full bg-white shadow-lg transform ${
-          isCartOpen ? "translate-x-0" : "translate-x-full"
-        } transition-transform duration-300 ease-in-out z-50 w-80`}
-      >
-        <div className="flex items-center bg-black justify-between px-4 py-4">
-          <h2 className="text-lg font-bold text-white">Cart</h2>
-          <button
-            className="text-white"
-            onClick={() => setIsCartOpen(false)}
-          >
-            ✕
-          </button>
-        </div>
-        <div className="p-4">
-          <p>No items in the cart yet.</p>
-        </div>
-      </div>
+      <SideCart />
     </header>
   );
 }

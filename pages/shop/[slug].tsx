@@ -5,7 +5,7 @@ import { useState } from 'react';
 export default function Item() {
   const router = useRouter();
   const id = router.query.slug;
-  const { products } = useShop();
+  const { products, addToCart } = useShop();
 
   const product = products.find((product) => product.id.toString() === id);
 
@@ -18,6 +18,11 @@ export default function Item() {
   const handleQuantityChange = (e) => {
     const value = Math.max(1, parseInt(e.target.value) || 1); // Minimum quantity of 1
     setQuantity(value);
+  };
+
+  const handleAddToCart = () => {
+    console.log("Add to Cart button clicked")
+    addToCart(product, quantity); // Add quantity items to the cart
   };
 
   return (
@@ -75,7 +80,10 @@ export default function Item() {
           </div>
 
           {/* Add to Cart Button */}
-          <button className="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600 mt-4">
+          <button 
+            onClick={handleAddToCart}
+            className="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600 mt-4"
+          >
             Add to Cart
           </button>
 

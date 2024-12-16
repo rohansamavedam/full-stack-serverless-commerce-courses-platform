@@ -28,14 +28,14 @@ export default function AddProduct() {
       imageArray.push(base64String);
     }
 
-    if (imageArray.length > 3) {
+    if (newProduct.images.length + imageArray.length > 3) {
       alert("You can upload up to 3 images only.");
       return;
     }
 
     setNewProduct((prev) => ({
       ...prev,
-      images: imageArray,
+      images: [...prev.images, ...imageArray],
     }));
   };
 
@@ -46,6 +46,25 @@ export default function AddProduct() {
       reader.readAsDataURL(file);
       reader.onload = () => resolve(reader.result.split(",")[1]); // Remove "data:image/*;base64,"
       reader.onerror = (error) => reject(error);
+    });
+  };
+
+  // Change image order
+  const moveImage = (index, direction) => {
+    setNewProduct((prev) => {
+      const images = [...prev.images];
+      const targetIndex = index + direction;
+
+      if (targetIndex < 0 || targetIndex >= images.length) {
+        return prev; // Ignore if the target index is out of bounds
+      }
+
+      // Swap images
+      const temp = images[targetIndex];
+      images[targetIndex] = images[index];
+      images[index] = temp;
+
+      return { ...prev, images };
     });
   };
 
@@ -185,14 +204,14 @@ export default function AddProduct() {
                 ></textarea>
               </div>
 
-              {/* Return and Refund Policy */}
+              {/* Return Policy */}
               <div>
-                <label className="block text-sm font-bold mb-1">Return and Refund Policy</label>
+                <label className="block text-sm font-bold mb-1">Return Policy</label>
                 <textarea
                   value={newProduct.returnPolicy}
                   onChange={(e) => setNewProduct({ ...newProduct, returnPolicy: e.target.value })}
                   className="w-full border px-2 py-1 rounded"
-                  placeholder="Enter return and refund policy"
+                  placeholder="Enter return policy"
                   rows={3}
                 ></textarea>
               </div>
@@ -221,12 +240,29 @@ export default function AddProduct() {
                 />
                 <div className="mt-2 flex gap-2">
                   {newProduct.images.map((base64, index) => (
-                    <img
-                      key={index}
-                      src={`data:image/jpeg;base64,${base64}`}
-                      alt={`Preview ${index + 1}`}
-                      className="w-12 h-12 object-cover border rounded"
-                    />
+                    <div key={index} className="relative">
+                      <img
+                        src={`data:image/jpeg;base64,${base64}`}
+                        alt={`Preview ${index + 1}`}
+                        className="w-14 h-14 object-cover border rounded"
+                      />
+                      <div className="flex gap-1 mt-1 justify-center">
+                        <button
+                          type="button"
+                          onClick={() => moveImage(index, -1)}
+                          className="text-xs bg-gray-300 px-2 py-1 rounded hover:bg-gray-400"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveImage(index, 1)}
+                          className="text-xs bg-gray-300 px-2 py-1 rounded hover:bg-gray-400"
+                        >
+                          ↓
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>

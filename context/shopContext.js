@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from "react";
 
 const ShopContext = createContext();
 
@@ -8,16 +8,36 @@ export const ShopProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   // Fetch products from API Gateway
-  const fetchProducts = () => {
-    const productsList = [
-      { id: 1, name: 'Saligram stone', price: 80.00, image: '/dummyproduct.png', description: 'Im a product description. Im a great place to add more details about your products such as sizing etc.' },
-      { id: 2, name: 'Rudraksha', price: 110.00, image: '/dummyproduct.png', description: 'Im a product description. Im a great place to add more details about your products such as sizing etc.' },
-      { id: 3, name: 'Mercury ball', price: 80.00, image: '/dummyproduct.png', description: 'Im a product description. Im a great place to add more details about your products such as sizing etc.' },
-      { id: 4, name: 'Spatik ball', price: 90.00, image: '/dummyproduct.png', description: 'Im a product description. Im a great place to add more details about your products such as sizing etc.' },
-      { id: 5, name: 'Sri Yantra', price: 80.00, image: '/dummyproduct.png', description: 'Im a product description. Im a great place to add more details about your products such as sizing etc.' },
-    ];
-    setProducts(productsList);
-  }
+  const fetchProducts = async () => {
+    try {
+      const response = await fetch(
+        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/products"
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch products");
+      }
+
+      const data = await response.json();
+      const fetchedProducts = JSON.parse(data.body).products;
+
+      // Map API response to the expected structure for products
+      const formattedProducts = fetchedProducts.map((product) => ({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        inventory: product.inventory,
+        description: product.description,
+        images: product.imageUrls, // Store all image URLs as an array
+        returnPolicy: product.returnPolicy,
+        shippingInfo: product.shippingInfo,
+      }));
+
+      setProducts(formattedProducts);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    }
+  };
 
   // Add item to cart
   const addToCart = (product, quantity = 1) => {
@@ -63,25 +83,28 @@ export const ShopProvider = ({ children }) => {
     setIsCartOpen((prev) => !prev);
   };
 
+  // Fetch products when the provider mounts
   useEffect(() => {
     fetchProducts();
   }, []);
 
   return (
-    <ShopContext.Provider value={{ 
-      products, 
-      fetchProducts,
-      cart,
-      addToCart,
-      updateQuantity,
-      removeFromCart,
-      clearCart,
-      isCartOpen,
-      toggleCart
-    }}>
+    <ShopContext.Provider
+      value={{
+        products,
+        fetchProducts,
+        cart,
+        addToCart,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        isCartOpen,
+        toggleCart,
+      }}
+    >
       {children}
     </ShopContext.Provider>
   );
-}
+};
 
 export const useShop = () => useContext(ShopContext);

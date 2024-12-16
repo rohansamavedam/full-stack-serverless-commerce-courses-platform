@@ -4,12 +4,16 @@ import { useState } from 'react';
 
 export default function Item() {
   const router = useRouter();
-  const id = router.query.slug;
+  const slug = router.query.slug;
   const { products, addToCart } = useShop();
 
-  const product = products.find((product) => product.id.toString() === id);
+  // Find product by name (convert name to slug to match)
+  const product = products.find(
+    (product) => product.name.toLowerCase().replace(/\s+/g, '-') === slug
+  );
 
   const [quantity, setQuantity] = useState(1);
+  const [selectedImage, setSelectedImage] = useState(product?.images[0]); // Default to first image
 
   if (!product) {
     return <p>Product not found.</p>;
@@ -21,8 +25,11 @@ export default function Item() {
   };
 
   const handleAddToCart = () => {
-    console.log("Add to Cart button clicked")
     addToCart(product, quantity); // Add quantity items to the cart
+  };
+
+  const handleImageClick = (image) => {
+    setSelectedImage(image); // Update the main image
   };
 
   return (
@@ -38,13 +45,22 @@ export default function Item() {
       <div className="flex flex-col lg:flex-row lg:items-start gap-2 max-w-5xl mx-auto">
         {/* Left Column - Image and Details */}
         <div className="flex flex-col w-full lg:w-2/4">
-          <img src={product.image} alt={product.name} className="mb-4 max-w-md" />
+          {/* Main Image */}
+          <img src={selectedImage} alt={product.name} className="mb-4 max-w-md border border-gray-200" />
 
           {/* Image Selector */}
           <div className="flex gap-4">
-            <img src={product.image} alt="Thumbnail" className="w-14 h-14 object-cover cursor-pointer" />
-            <img src={product.image} alt="Thumbnail" className="w-14 h-14 object-cover cursor-pointer" />
-            <img src={product.image} alt="Thumbnail" className="w-14 h-14 object-cover cursor-pointer" />
+            {product.images.map((image, index) => (
+              <img
+                key={index}
+                src={image}
+                alt={`Thumbnail ${index + 1}`}
+                className={`w-14 h-14 object-cover cursor-pointer border ${
+                  selectedImage === image ? 'border-blue-500' : 'border-gray-300'
+                }`}
+                onClick={() => handleImageClick(image)}
+              />
+            ))}
           </div>
 
           {/* Product Description */}
@@ -57,9 +73,6 @@ export default function Item() {
         <div className="flex flex-col w-full lg:w-1/3 gap-3 lg:ml-4">
           {/* Product Name */}
           <h1 className="text-2xl font-bold">{product.name}</h1>
-
-          {/* Product ID */}
-          <p className="text-sm">SKU: {product.id}</p>
 
           {/* Price */}
           <p className="text-2xl font-semibold">${product.price}</p>
@@ -80,7 +93,7 @@ export default function Item() {
           </div>
 
           {/* Add to Cart Button */}
-          <button 
+          <button
             onClick={handleAddToCart}
             className="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600 mt-4"
           >
@@ -90,22 +103,12 @@ export default function Item() {
           {/* Accordion */}
           <div className="mt-6">
             <details className="mb-2">
-              <summary className="cursor-pointer text-lg">PRODUCT INFO</summary>
-              <p className="text-gray-600 mt-2">
-                This is a high-quality product made with care and precision to ensure the best experience.
-              </p>
-            </details>
-            <details className="mb-2">
               <summary className="cursor-pointer text-lg">RETURN & REFUND POLICY</summary>
-              <p className="text-gray-600 mt-2">
-                Returns are accepted within 30 days of purchase. Refunds will be processed within 5 business days.
-              </p>
+              <p className="text-gray-600 mt-2">{product.returnPolicy}</p>
             </details>
             <details>
               <summary className="cursor-pointer text-lg">SHIPPING INFO</summary>
-              <p className="text-gray-600 mt-2">
-                We offer worldwide shipping. Estimated delivery time is 5-10 business days.
-              </p>
+              <p className="text-gray-600 mt-2">{product.shippingInfo}</p>
             </details>
           </div>
         </div>

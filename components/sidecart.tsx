@@ -32,7 +32,7 @@ export default function SideCart() {
           cart.map((item) => (
             <div key={item.id} className="flex justify-between items-center border-b pb-4">
               <div className="flex items-center gap-2">
-                <img src={item.image} alt="Thumbnail" className="w-12 h-12 object-cover" />
+                <img src={item.images && item.images[0] ? item.images[0] : '/placeholder.png'} alt="Thumbnail" className="w-12 h-12 object-cover" />
                 <div>
                   <h3 className="text-sm font-bold">{item.name}</h3>
                   <p className="text-sm text-gray-600">${item.price}</p>

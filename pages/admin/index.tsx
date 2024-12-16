@@ -2,7 +2,7 @@ import { useState } from 'react';
 // import OrdersTab from './OrdersTab';
 // import ProductsTab from './ProductsTab';
 // import ArchivedOrdersTab from './ArchivedOrdersTab';
-import ProductsTab from '@/components/prodcutstab';
+import ProductsTab from '@/components/productstab';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('orders');

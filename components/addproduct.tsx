@@ -44,7 +44,6 @@ export default function AddProduct() {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
-      // reader.onload = () => resolve(reader.result.split(",")[1]); // Remove "data:image/*;base64,"
       reader.onload = () => {
         if (typeof reader.result === "string") {
           resolve(reader.result.split(",")[1]); // Remove "data:image/*;base64,"

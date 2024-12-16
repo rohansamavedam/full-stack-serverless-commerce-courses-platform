@@ -15,7 +15,7 @@ export default function AddProduct() {
 
   // Handle image uploads
   const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files);
+    const files: any[] = Array.from(e.target.files);
     const validFormats = ["image/jpeg", "image/jpg"]; // Restrict formats to jpg and jpeg
     const imageArray = [];
 
@@ -44,7 +44,14 @@ export default function AddProduct() {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result.split(",")[1]); // Remove "data:image/*;base64,"
+      // reader.onload = () => resolve(reader.result.split(",")[1]); // Remove "data:image/*;base64,"
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          resolve(reader.result.split(",")[1]); // Remove "data:image/*;base64,"
+        } else {
+          reject(new Error("Failed to convert file to Base64 string"));
+        }
+      };
       reader.onerror = (error) => reject(error);
     });
   };

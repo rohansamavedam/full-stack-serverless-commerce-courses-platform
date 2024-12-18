@@ -1,31 +1,93 @@
 import Link from 'next/link';
 import { useShop } from '@/context/ShopContext';
+import { useState, useEffect } from 'react';
 
 // Function to generate slug from product name
 const generateSlug = (name) => name.toLowerCase().replace(/\s+/g, '-');
 
 export default function Shop() {
   const { products } = useShop();
+  const [isLoading, setIsLoading] = useState(true);
 
-  if (!products.length) return <p>Loading...</p>;
+  useEffect(() => {
+    if (products.length) {
+      setIsLoading(false);
+    }
+  }, [products]);
 
   return (
-    <div className="px-20 py-10">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {products.map((product) => (
-          <Link href={`/shop/${generateSlug(product.name)}`} key={product.id}>
-            <div className="p-4 cursor-pointer">
-              <img
-                src={product.images && product.images[0] ? product.images[0] : '/placeholder.png'} // Safely access the first image
-                alt={product.name}
-                className="h-50 w-50 object-cover mb-6"
-              />
-              <h2 className="text-sm font-bold">{product.name}</h2>
-              <p className="text-sm">${product.price}.00</p>
-            </div>
-          </Link>
-        ))}
+    <div className="flex flex-col min-h-screen">
+      {/* Main Content */}
+      <div className="flex-grow px-20 py-10">
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <svg
+              className="animate-spin h-10 w-10 text-blue-500"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              ></circle>
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v8H4z"
+              ></path>
+            </svg>
+          </div>
+        ) : products.length === 0 ? (
+          <div className="flex items-center justify-center h-64">
+            <p className="text-lg text-gray-500">No products to list.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {products.map((product) => (
+              <Link href={`/shop/${generateSlug(product.name)}`} key={product.id}>
+                <div className="p-4 cursor-pointer">
+                  <img
+                    src={product.images && product.images[0] ? product.images[0] : '/placeholder.png'} // Safely access the first image
+                    alt={product.name}
+                    className="h-50 w-50 object-cover mb-6"
+                  />
+                  <h2 className="text-sm font-bold">{product.name}</h2>
+                  <p className="text-sm">${product.price}.00</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Footer */}
+      <footer className="bg-white text-gray-800 py-6">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
+          {/* Copyright and Contact */}
+          <div className="text-sm mb-4 md:mb-0">
+            © {new Date().getFullYear()} Shiva Kailash Shambho.
+            <br />
+            <a href="mailto:contact@shivakailash.com" className="hover:underline">
+              contact@shivakailash.com
+            </a>
+          </div>
+
+          {/* Links */}
+          <div className="flex flex-wrap justify-center gap-4 text-sm">
+            <Link href="/privacy-policy" className="hover:underline">
+              Privacy Policy
+            </Link>
+            <Link href="/terms-and-conditions" className="hover:underline">
+              Terms and Conditions
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

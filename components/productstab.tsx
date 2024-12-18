@@ -5,7 +5,8 @@ export default function ProductsTab() {
   const [products, setProducts] = useState([]);
   const [editedProducts, setEditedProducts] = useState({});
   const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(true); // To track fetching state
+  const [fetching, setFetching] = useState(true);
+  const [deletingProductId, setDeletingProductId] = useState(null);
 
   // Fetch all products
   const fetchProducts = async () => {
@@ -61,10 +62,7 @@ export default function ProductsTab() {
         throw new Error(`Failed to update product: ${errorResponse.error}`);
       }
 
-      const updatedProduct = await response.json();
       alert("Product updated successfully!");
-      console.log("Updated product:", updatedProduct);
-
       setEditedProducts((prev) => {
         const newEditedProducts = { ...prev };
         delete newEditedProducts[id];
@@ -76,6 +74,39 @@ export default function ProductsTab() {
       alert("Failed to update product. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Delete product
+  const handleDeleteProduct = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this product?")) {
+      return;
+    }
+
+    setDeletingProductId(id);
+
+    try {
+      const response = await fetch(
+        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/product",
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorResponse = await response.json();
+        throw new Error(`Failed to delete product: ${errorResponse.error}`);
+      }
+
+      alert("Product deleted successfully!");
+      await fetchProducts();
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      alert("Failed to delete product. Please try again.");
+    } finally {
+      setDeletingProductId(null);
     }
   };
 
@@ -111,12 +142,14 @@ export default function ProductsTab() {
   }
 
   return (
-    <div className="p-4">
+    <div className="p-8 bg-gray-50 min-h-screen">
       {/* Add Product */}
-      <AddProduct />
+      <div className="mb-8 flex justify-end">
+        <AddProduct />
+      </div>
 
       {/* Product List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {products.map((product) => {
           const editedProduct = editedProducts[product.id] || {};
           const isEdited = Object.keys(editedProduct).length > 0;
@@ -124,14 +157,14 @@ export default function ProductsTab() {
           return (
             <div
               key={product.id}
-              className="border rounded-lg p-4 shadow hover:shadow-lg transition-shadow"
+              className="bg-white border rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow relative"
             >
               {/* Images */}
               <div className="flex flex-col items-center mb-4">
                 <img
                   src={product.imageUrls[0]}
                   alt={product.name}
-                  className="w-24 h-24 object-cover rounded-lg mb-2"
+                  className="w-36 h-36 object-cover rounded-lg mb-2"
                 />
                 <div className="flex gap-2">
                   {product.imageUrls.slice(1).map((url, index) => (
@@ -139,91 +172,75 @@ export default function ProductsTab() {
                       key={index}
                       src={url}
                       alt={`Thumbnail ${index + 1}`}
-                      className="w-8 h-8 object-cover rounded"
+                      className="w-10 h-10 object-cover rounded shadow"
                     />
                   ))}
                 </div>
               </div>
 
               {/* Editable Fields */}
-              <div>
-                {/* Name */}
-                <label className="block text-sm font-bold mb-1">Name</label>
-                <input
-                  type="text"
-                  value={editedProduct.name || product.name}
-                  onChange={(e) =>
-                    handleFieldChange(product.id, "name", e.target.value)
-                  }
-                  className="w-full border px-2 py-1 rounded mb-2"
-                />
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">Name</label>
+                  <input
+                    type="text"
+                    value={editedProduct.name || product.name}
+                    onChange={(e) =>
+                      handleFieldChange(product.id, "name", e.target.value)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                  />
+                </div>
 
-                {/* Price */}
-                <label className="block text-sm font-bold mb-1">Price</label>
-                <input
-                  type="number"
-                  value={editedProduct.price || product.price}
-                  onChange={(e) =>
-                    handleFieldChange(product.id, "price", parseFloat(e.target.value) || 0)
-                  }
-                  className="w-full border px-2 py-1 rounded mb-2"
-                />
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">Price</label>
+                  <input
+                    type="number"
+                    value={editedProduct.price || product.price}
+                    onChange={(e) =>
+                      handleFieldChange(product.id, "price", parseFloat(e.target.value) || 0)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                  />
+                </div>
 
-                {/* Inventory */}
-                <label className="block text-sm font-bold mb-1">Inventory</label>
-                <input
-                  type="number"
-                  value={editedProduct.inventory || product.inventory}
-                  onChange={(e) =>
-                    handleFieldChange(product.id, "inventory", parseInt(e.target.value, 10) || 0)
-                  }
-                  className="w-full border px-2 py-1 rounded mb-2"
-                />
-
-                {/* Description */}
-                <label className="block text-sm font-bold mb-1">Description</label>
-                <textarea
-                  value={editedProduct.description || product.description}
-                  onChange={(e) =>
-                    handleFieldChange(product.id, "description", e.target.value)
-                  }
-                  className="w-full border px-2 py-1 rounded mb-2"
-                  rows={2}
-                ></textarea>
-
-                {/* Return and Refund Policy */}
-                <label className="block text-sm font-bold mb-1">Return & Refund Policy</label>
-                <textarea
-                  value={editedProduct.returnPolicy || product.returnPolicy}
-                  onChange={(e) =>
-                    handleFieldChange(product.id, "returnPolicy", e.target.value)
-                  }
-                  className="w-full border px-2 py-1 rounded mb-2"
-                  rows={2}
-                ></textarea>
-
-                {/* Shipping Info */}
-                <label className="block text-sm font-bold mb-1">Shipping Info</label>
-                <textarea
-                  value={editedProduct.shippingInfo || product.shippingInfo}
-                  onChange={(e) =>
-                    handleFieldChange(product.id, "shippingInfo", e.target.value)
-                  }
-                  className="w-full border px-2 py-1 rounded mb-2"
-                  rows={2}
-                ></textarea>
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">Inventory</label>
+                  <input
+                    type="number"
+                    value={editedProduct.inventory || product.inventory}
+                    onChange={(e) =>
+                      handleFieldChange(product.id, "inventory", parseInt(e.target.value, 10) || 0)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                  />
+                </div>
               </div>
 
-              {/* Update Button */}
-              <button
-                onClick={() => handleUpdateProduct(product.id)}
-                className={`mt-4 w-full ${
-                  isEdited ? "bg-blue-500 hover:bg-blue-600" : "bg-gray-300"
-                } text-white py-2 rounded`}
-                disabled={!isEdited || loading}
-              >
-                {loading && isEdited ? "Updating..." : "Update Product"}
-              </button>
+              {/* Buttons */}
+              <div className="flex justify-between items-center mt-6">
+                <button
+                  onClick={() => handleUpdateProduct(product.id)}
+                  className={`px-4 py-2 text-sm rounded-lg ${
+                    isEdited ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-500"
+                  }`}
+                  disabled={!isEdited || loading}
+                >
+                  {loading && isEdited ? "Updating..." : "Update"}
+                </button>
+
+                <button
+                  onClick={() => handleDeleteProduct(product.id)}
+                  className={`px-4 py-2 text-sm rounded-lg ${
+                    deletingProductId === product.id
+                      ? "bg-gray-400 text-white"
+                      : "bg-red-500 text-white"
+                  }`}
+                  disabled={deletingProductId === product.id}
+                >
+                  {deletingProductId === product.id ? "Deleting..." : "Delete"}
+                </button>
+              </div>
             </div>
           );
         })}

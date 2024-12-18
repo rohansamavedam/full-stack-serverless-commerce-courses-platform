@@ -39,9 +39,6 @@ export default function Navbar() {
 
         {/* Center: Navigation Links */}
         <div className="hidden md:flex space-x-6 ml-[-140px]">
-          <Link href="/about" className={isActive("/about")}>
-            About
-          </Link>
           <Link href="/shop" className={isActive("/shop")}>
             Shop
           </Link>

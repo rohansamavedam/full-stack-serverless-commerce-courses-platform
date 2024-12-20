@@ -1,9 +1,38 @@
 import { useShop } from '@/context/ShopContext';
+import { useState } from 'react';
 
 export default function SideCart() {
   const { cart, updateQuantity, removeFromCart, isCartOpen, toggleCart } = useShop();
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const totalPrice = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+  const handleCheckout = async () => {
+    if (cart.length === 0 || isProcessing) return; // Prevent processing if cart is empty or already processing
+
+    setIsProcessing(true); // Start loading state
+
+    // Inventory check here
+
+    try {
+      const response = await fetch('/api/checkout_sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to initiate checkout.');
+      }
+
+      const data = await response.json();
+      window.location.href = data.url; // Redirect to Stripe hosted page
+    } catch (error) {
+      alert('Checkout failed. Please try again.');
+    } finally {
+      setIsProcessing(false); // End loading state
+    }
+  };
 
   return (
     <div
@@ -32,7 +61,11 @@ export default function SideCart() {
           cart.map((item) => (
             <div key={item.id} className="flex justify-between items-center border-b pb-4">
               <div className="flex items-center gap-2">
-                <img src={item.images && item.images[0] ? item.images[0] : '/placeholder.png'} alt="Thumbnail" className="w-12 h-12 object-cover" />
+                <img
+                  src={item.images && item.images[0] ? item.images[0] : '/placeholder.png'}
+                  alt="Thumbnail"
+                  className="w-12 h-12 object-cover"
+                />
                 <div>
                   <h3 className="text-sm font-bold">{item.name}</h3>
                   <p className="text-sm text-gray-600">${item.price}</p>
@@ -62,10 +95,15 @@ export default function SideCart() {
       <div className="p-6 border-t">
         <p className="text-lg font-bold">Total: ${totalPrice.toFixed(2)}</p>
         <button
-          onClick={toggleCart}
-          className="mt-4 w-full bg-gray-700 text-white py-2 rounded hover:bg-gray-600"
+          onClick={handleCheckout}
+          className={`mt-4 w-full text-white py-2 rounded ${
+            cart.length === 0 || isProcessing
+              ? 'bg-gray-400 cursor-not-allowed'
+              : 'bg-gray-700 hover:bg-gray-600'
+          }`}
+          disabled={cart.length === 0 || isProcessing}
         >
-          Checkout
+          {isProcessing ? 'Processing...' : 'Checkout'}
         </button>
       </div>
     </div>

@@ -68,9 +68,6 @@ export default function Navbar() {
       {/* Dropdown Menu for Small Screens */}
       {isMenuOpen && (
         <div className="flex flex-col items-center py-4 md:hidden space-y-2">
-          <Link href="/" className={isActive("/")}>
-            Home
-          </Link>
           <Link href="/shop" className={isActive("/shop")}>
             Shop
           </Link>

@@ -1,8 +1,9 @@
 import { useShop } from '@/context/ShopContext';
 import { useState } from 'react';
+import { toast } from 'react-toastify'; // Ensure you have react-toastify installed and configured
 
 export default function SideCart() {
-  const { cart, updateQuantity, removeFromCart, isCartOpen, toggleCart } = useShop();
+  const { cart, updateQuantity, removeFromCart, isCartOpen, toggleCart, products } = useShop();
   const [isProcessing, setIsProcessing] = useState(false);
 
   const totalPrice = cart.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -12,7 +13,17 @@ export default function SideCart() {
 
     setIsProcessing(true); // Start loading state
 
-    // Inventory check here
+    // Perform inventory check
+    const insufficientStock = cart.some((cartItem) => {
+      const product = products.find((p) => p.id === cartItem.id);
+      return !product || cartItem.quantity > product.inventory;
+    });
+
+    if (insufficientStock) {
+      toast.error('Some items in your cart are out of stock or exceed available inventory.');
+      setIsProcessing(false); // End loading state
+      return;
+    }
 
     try {
       const response = await fetch('/api/checkout_sessions', {
@@ -28,7 +39,7 @@ export default function SideCart() {
       const data = await response.json();
       window.location.href = data.url; // Redirect to Stripe hosted page
     } catch (error) {
-      alert('Checkout failed. Please try again.');
+      toast.error('Checkout failed. Please try again.');
     } finally {
       setIsProcessing(false); // End loading state
     }

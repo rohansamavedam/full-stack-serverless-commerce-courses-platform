@@ -46,7 +46,11 @@ export default function Item() {
         {/* Left Column - Image and Details */}
         <div className="flex flex-col w-full lg:w-2/4">
           {/* Main Image */}
-          <img src={selectedImage} alt={product.name} className="mb-4 max-w-md border border-gray-200" />
+          <img
+            src={selectedImage}
+            alt={product.name}
+            className="mb-4 max-w-md border border-gray-200"
+          />
 
           {/* Image Selector */}
           <div className="flex gap-4">
@@ -76,6 +80,9 @@ export default function Item() {
 
           {/* Price */}
           <p className="text-2xl font-semibold">${product.price}</p>
+          {product.inventory <= 0 && (
+            <p className="text-red-500 text-sm font-bold">Out of Stock</p>
+          )}
 
           {/* Quantity Selector */}
           <div className="flex items-center gap-4">
@@ -89,13 +96,19 @@ export default function Item() {
               onChange={handleQuantityChange}
               className="w-16 border border-gray-300 px-2 py-1 text-center"
               min="1"
+              disabled={product.inventory <= 0}
             />
           </div>
 
           {/* Add to Cart Button */}
           <button
             onClick={handleAddToCart}
-            className="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600 mt-4"
+            className={`mt-4 w-full py-2 rounded ${
+              product.inventory <= 0
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                : 'bg-gray-700 text-white hover:bg-gray-600'
+            }`}
+            disabled={product.inventory <= 0}
           >
             Add to Cart
           </button>

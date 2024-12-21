@@ -208,12 +208,52 @@ export default function ProductsTab() {
                   <label className="block text-sm font-bold text-gray-600">Inventory</label>
                   <input
                     type="number"
-                    value={editedProduct.inventory || product.inventory}
+                    value={editedProduct.inventory ?? product.inventory}
                     onChange={(e) =>
                       handleFieldChange(product.id, "inventory", parseInt(e.target.value, 10) || 0)
                     }
                     className="w-full border border-gray-300 px-3 py-2 rounded-lg"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">Description</label>
+                  <textarea
+                    value={editedProduct.description || product.description}
+                    onChange={(e) =>
+                      handleFieldChange(product.id, "description", e.target.value)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    rows={3}
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">
+                    Return & Refund Policy
+                  </label>
+                  <textarea
+                    value={editedProduct.returnPolicy || product.returnPolicy}
+                    onChange={(e) =>
+                      handleFieldChange(product.id, "returnPolicy", e.target.value)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    rows={2}
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">
+                    Shipping Info
+                  </label>
+                  <textarea
+                    value={editedProduct.shippingInfo || product.shippingInfo}
+                    onChange={(e) =>
+                      handleFieldChange(product.id, "shippingInfo", e.target.value)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    rows={2}
+                  ></textarea>
                 </div>
               </div>
 

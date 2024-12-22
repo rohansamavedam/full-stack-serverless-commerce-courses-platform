@@ -24,12 +24,13 @@ export default function Navbar() {
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
         {/* Left: Logo and Title */}
         <div className="flex items-center space-x-6">
-          <Image
+          <img
             alt="Shiva Kailash Logo"
             height={50}
             width={60}
             src="/shivakailash.jpg"
             className="rounded-md"
+            // quality={100}
           />
           <Link href="/" className={isActive("/")}>
             Shiva Kailash Shambho

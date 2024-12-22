@@ -3,6 +3,7 @@ import { useState } from 'react';
 // import ProductsTab from './ProductsTab';
 // import ArchivedOrdersTab from './ArchivedOrdersTab';
 import ProductsTab from '@/components/productstab';
+import OrdersTab from '@/components/orderstab';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('orders');
@@ -32,7 +33,7 @@ export default function AdminPage() {
       </div>
 
       {/* Tab Content */}
-      {/* {activeTab === 'orders' && <OrdersTab />} */}
+      {activeTab === 'orders' && <OrdersTab />}
       {activeTab === 'products' && <ProductsTab />}
       {/* {activeTab === 'archived' && <ArchivedOrdersTab />} */}
     </div>

@@ -64,11 +64,11 @@ export default function OrdersTab() {
 
     try {
       const response = await fetch(
-        `https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/order/${orderId}`,
+        `https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/order`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: newStatus }),
+          body: JSON.stringify({ id: orderId, status: newStatus }),
         }
       );
 

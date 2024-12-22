@@ -44,7 +44,17 @@ export default async function handler(req, res) {
         shipping_address_collection: {
           allowed_countries: ALLOWED_COUNTRIES, // List the countries you ship to
         },
-        success_url: `${req.headers.origin}?success`,
+        metadata: {
+          cart: JSON.stringify(
+            cart.map((item) => ({
+              productId: item.id,
+              productName: item.name,
+              quantity: item.quantity,
+              productImages: item.images
+            }))
+          ),
+        },
+        success_url: `${req.headers.origin}/success`,
         cancel_url: `${req.headers.origin}/shop`,
       });
 

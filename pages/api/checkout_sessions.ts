@@ -26,6 +26,9 @@ export default async function handler(req, res) {
     if (!Array.isArray(cart) || cart.length === 0 || cart.some(item => !item.name || !item.price || !item.quantity || !item.images)) {
       return res.status(400).json({ error: 'Invalid cart format or empty cart' });
     }
+    
+    const totalAmount = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    const currency = 'usd';
 
     try {
       const session = await stripe.checkout.sessions.create({
@@ -53,7 +56,7 @@ export default async function handler(req, res) {
             }))
           ),
         },
-        success_url: `${req.headers.origin}/success`,
+        success_url: `${req.headers.origin}/success?sessionId={CHECKOUT_SESSION_ID}&totalAmount=${totalAmount}&currency=${currency}`,
         cancel_url: `${req.headers.origin}/shop`,
       });
 

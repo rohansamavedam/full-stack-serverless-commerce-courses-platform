@@ -1,21 +1,22 @@
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { useEffect } from "react";
 
-export default function Consultation() {
+export default function MyApp() {
   useEffect(() => {
-    const initializeCal = async () => {
-      const cal = await getCalApi({ namespace: "30min" });
-      cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
-    };
-
-    initializeCal();
+    (async function () {
+      const cal = await getCalApi({ namespace: "spiritual-consultation" });
+      cal("ui", {
+        hideEventTypeDetails: false,
+        layout: "month_view",
+      });
+    })();
   }, []);
 
   return (
-    <div style={{ paddingTop: "60px" }}>
+    <div style={{ paddingTop: "100px" }}>
       <Cal
-        namespace="30min"
-        calLink="rohan-samavedam-fsxvsg/30min"
+        namespace="spiritual-consultation"
+        calLink="shiva-kailash-shambho/spiritual-consultation"
         style={{ width: "100%", height: "100%", overflow: "scroll" }}
         config={{ layout: "month_view" }}
       />

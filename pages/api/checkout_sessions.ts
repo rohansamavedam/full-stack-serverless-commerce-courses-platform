@@ -49,8 +49,7 @@ export default async function handler(req, res) {
             cart.map((item) => ({
               productId: item.id,
               productName: item.name,
-              quantity: item.quantity,
-              productImages: item.images
+              quantity: item.quantity
             }))
           ),
         },

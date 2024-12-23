@@ -16,7 +16,7 @@ export default function Shop() {
   }, [products]);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 84px)' }} >
       {/* Main Content */}
       <div className="flex-grow px-20 py-10">
         {isLoading ? (

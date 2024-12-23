@@ -162,7 +162,7 @@ export default function OrdersTab() {
                           className="flex items-center gap-3 mb-2"
                         >
                           <img
-                            src={item.productImages[0]}
+                            src={item.productImages?.[0] || '/placeholder.png'}
                             alt={item.productName}
                             className="w-12 h-12 object-cover rounded-lg border"
                           />

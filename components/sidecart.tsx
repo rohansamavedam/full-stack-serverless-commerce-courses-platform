@@ -61,7 +61,7 @@ export default function SideCart() {
 
       {/* Cart Header */}
       <div className="p-6 border-b">
-        <h2 className="text-lg font-bold">Your Cart</h2>
+        <p className="text-lg font-bold">Your Cart</p>
       </div>
 
       {/* Cart Items */}

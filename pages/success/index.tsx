@@ -65,7 +65,7 @@ export default function SuccessPage() {
               href="mailto:shivakailash114@gmail.com"
               className="text-blue-500 underline"
             >
-              Contact: shivakailash114@gmail.com
+              shivakailash114@gmail.com
             </a>
           </p>
         </div>

@@ -13,7 +13,7 @@ export default function MyApp() {
   }, []);
 
   return (
-    <div style={{ paddingTop: "100px" }}>
+    <div style={{ paddingTop: "60px" }}>
       <Cal
         namespace="spiritual-consultation"
         calLink="shiva-kailash-shambho/spiritual-consultation"

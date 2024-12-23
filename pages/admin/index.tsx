@@ -1,7 +1,4 @@
 import { useState } from 'react';
-// import OrdersTab from './OrdersTab';
-// import ProductsTab from './ProductsTab';
-// import ArchivedOrdersTab from './ArchivedOrdersTab';
 import ProductsTab from '@/components/productstab';
 import OrdersTab from '@/components/orderstab';
 import ArchivedOrdersTab from '@/components/archivedorders';

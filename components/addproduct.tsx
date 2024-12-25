@@ -15,7 +15,7 @@ export default function AddProduct() {
 
   // Handle image uploads
   const handleImageUpload = async (e) => {
-    const files: any[] = Array.from(e.target.files);
+    const files: File[] = Array.from(e.target.files);
     const validFormats = ["image/jpeg", "image/jpg"]; // Restrict formats to jpg and jpeg
     const imageArray = [];
 

@@ -38,7 +38,7 @@ export default function SideCart() {
 
       const data = await response.json();
       window.location.href = data.url; // Redirect to Stripe hosted page
-    } catch (error) {
+    } catch {
       toast.error('Checkout failed. Please try again.');
     } finally {
       setIsProcessing(false); // End loading state

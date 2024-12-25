@@ -48,7 +48,7 @@ export default function SuccessPage() {
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center min-h-screen px-4 pt-20" style={{ paddingTop: "60px" }}>
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Thank you for your purchase!</h1>
-        <div className="bg-white shadow-lg rounded-lg p-6 text-center">
+        <div className="bg-white p-6 text-center">
           <p className="text-lg font-medium text-gray-600 mb-2">
             Your order has been successfully placed.
           </p>
@@ -70,7 +70,7 @@ export default function SuccessPage() {
           </p>
         </div>
         <button
-          className="mt-6 px-6 py-2 font-semibold rounded-lg bg-gray-700 text-white hover:bg-gray-600"
+          className="mt-6 px-6 py-2 font-semibold rounded-md bg-gray-700 text-white hover:bg-gray-600"
           onClick={() => router.push("/shop")}
         >
           Continue Shopping

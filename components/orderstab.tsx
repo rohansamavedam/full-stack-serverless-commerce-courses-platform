@@ -24,8 +24,13 @@ export default function OrdersTab() {
       const data = await response.json();
       const fetchedOrders = JSON.parse(data.body).orders;
 
-      setOrders(fetchedOrders);
-      setFilteredOrders(fetchedOrders);
+      // Sort orders by createdAt in descending order
+      const sortedOrders = fetchedOrders.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+
+      setOrders(sortedOrders);
+      setFilteredOrders(sortedOrders);
     } catch (error) {
       console.error("Error fetching orders:", error);
       alert("Failed to fetch orders. Please try again.");
@@ -162,7 +167,7 @@ export default function OrdersTab() {
                           className="flex items-center gap-3 mb-2"
                         >
                           <img
-                            src={item.productImages?.[0] || '/placeholder.png'}
+                            src={item.productImages?.[0] || "/placeholder.png"}
                             alt={item.productName}
                             className="w-12 h-12 object-cover rounded-lg border"
                           />

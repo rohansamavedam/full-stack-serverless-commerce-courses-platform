@@ -2,12 +2,10 @@ import { useState, useEffect } from "react";
 
 export default function ArchivedOrdersTab() {
   const [orders, setOrders] = useState([]);
-  const [filteredOrders, setFilteredOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedOrderId, setExpandedOrderId] = useState(null);
   const [editedStatus, setEditedStatus] = useState({});
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
-  const [filterStatus, setFilterStatus] = useState("all");
 
   // Fetch all archived orders
   const fetchOrders = async () => {
@@ -24,8 +22,12 @@ export default function ArchivedOrdersTab() {
       const data = await response.json();
       const fetchedOrders = JSON.parse(data.body).orders;
 
-      setOrders(fetchedOrders);
-      setFilteredOrders(fetchedOrders);
+      // Sort orders by createdAt in descending order
+      const sortedOrders = fetchedOrders.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+
+      setOrders(sortedOrders);
     } catch (error) {
       console.error("Error fetching archived orders:", error);
       alert("Failed to fetch archived orders. Please try again.");
@@ -37,16 +39,6 @@ export default function ArchivedOrdersTab() {
   useEffect(() => {
     fetchOrders();
   }, []);
-
-  // Handle order status filter
-  const handleFilterChange = (status) => {
-    setFilterStatus(status);
-    if (status === "all") {
-      setFilteredOrders(orders);
-    } else {
-      setFilteredOrders(orders.filter((order) => order.status === status));
-    }
-  };
 
   const handleToggleExpand = (orderId) => {
     setExpandedOrderId((prev) => (prev === orderId ? null : orderId));
@@ -123,26 +115,11 @@ export default function ArchivedOrdersTab() {
     <div className="p-8 bg-gray-50 min-h-screen">
       <h1 className="text-2xl font-bold mb-6">Archived Orders</h1>
 
-      {/* Filter Dropdown */}
-      <div className="mb-6">
-        <label className="mr-4 font-semibold">Filter by Status:</label>
-        <select
-          value={filterStatus}
-          onChange={(e) => handleFilterChange(e.target.value)}
-          className="border rounded px-4 py-2"
-        >
-          <option value="all">All</option>
-          <option value="paid">Paid</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
-        </select>
-      </div>
-
-      {filteredOrders.length === 0 ? (
+      {orders.length === 0 ? (
         <p className="text-lg text-gray-500">No archived orders to display.</p>
       ) : (
         <div className="flex flex-col gap-6">
-          {filteredOrders.map((order) => {
+          {orders.map((order) => {
             const isExpanded = expandedOrderId === order.id;
             const currentStatus = editedStatus[order.id] || order.status;
 
@@ -163,7 +140,7 @@ export default function ArchivedOrdersTab() {
                           className="flex items-center gap-3 mb-2"
                         >
                           <img
-                            src={item.productImages?.[0] || '/placeholder.png'}
+                            src={item.productImages?.[0] || "/placeholder.png"}
                             alt={item.productName}
                             className="w-12 h-12 object-cover rounded-lg border"
                           />

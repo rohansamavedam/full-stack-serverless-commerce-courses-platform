@@ -1,4 +1,4 @@
-import { useShop } from '@/context/ShopContext';
+import { useShop } from '@/context/shopContext';
 import { useState } from 'react';
 import { toast } from 'react-toastify'; // Ensure you have react-toastify installed and configured
 

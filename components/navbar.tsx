@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
-import { useShop } from '@/context/ShopContext';
+import { useShop } from '@/context/shopContext';
 import SideCart from './sidecart';
 
 export default function Navbar() {

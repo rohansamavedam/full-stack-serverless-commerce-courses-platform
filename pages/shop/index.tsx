@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useShop } from '@/context/ShopContext';
+import { useShop } from '@/context/shopContext';
 import { useState, useEffect } from 'react';
 
 // Function to generate slug from product name

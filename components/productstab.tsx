@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import AddProduct from "./addproduct";
 
-export default function ProductsTab() {
+export default function ProductsTab({ idToken }) {
   const [products, setProducts] = useState([]);
   const [editedProducts, setEditedProducts] = useState({});
   const [loading, setLoading] = useState(false);
@@ -52,7 +52,10 @@ export default function ProductsTab() {
         "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/product",
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json" 
+          },
           body: JSON.stringify({ id, ...productUpdate }),
         }
       );
@@ -90,7 +93,10 @@ export default function ProductsTab() {
         "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/product",
         {
           method: "DELETE",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json" 
+          },
           body: JSON.stringify({ id }),
         }
       );
@@ -145,7 +151,7 @@ export default function ProductsTab() {
     <div className="p-8 bg-gray-50 min-h-screen">
       {/* Add Product */}
       <div className="mb-8 flex justify-end">
-        <AddProduct />
+        <AddProduct idToken={idToken} />
       </div>
 
       {/* Product List */}

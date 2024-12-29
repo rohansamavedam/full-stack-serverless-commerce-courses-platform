@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-export default function ArchivedOrdersTab() {
+export default function ArchivedOrdersTab({ idToken }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedOrderId, setExpandedOrderId] = useState(null);
@@ -12,7 +12,13 @@ export default function ArchivedOrdersTab() {
     try {
       setLoading(true);
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/archivedorders"
+        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/archivedorders", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json"
+          }
+        }
       );
 
       if (!response.ok) {
@@ -59,7 +65,10 @@ export default function ArchivedOrdersTab() {
         `https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/order`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json" 
+          },
           body: JSON.stringify({ id: orderId, status: newStatus }),
         }
       );

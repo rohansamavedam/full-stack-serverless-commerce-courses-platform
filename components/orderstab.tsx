@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-export default function OrdersTab() {
+export default function OrdersTab({ idToken }) {
   const [orders, setOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -14,7 +14,14 @@ export default function OrdersTab() {
     try {
       setLoading(true);
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/orders"
+        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/orders",
+        {
+          method: "GET",
+          headers: { 
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json" 
+          },
+        }
       );
 
       if (!response.ok) {
@@ -72,7 +79,10 @@ export default function OrdersTab() {
         `https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/order`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json" 
+          },
           body: JSON.stringify({ id: orderId, status: newStatus }),
         }
       );

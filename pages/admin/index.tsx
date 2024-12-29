@@ -47,19 +47,39 @@ export default function AdminPage() {
     return null; // Redirect will handle unauthenticated users
   }
 
-    // Sign-out logic
-  const handleSignOut = () => {
-    const clientId = "7te95ptrghl9ktlni8rb8uo9kv";
-    const logoutUri = "http://localhost:3000";
-    const cognitoDomain = "https://us-east-1w19uiv7ek.auth.us-east-1.amazoncognito.com";
+  const clearOidcKeys = () => {
+    const keysToClear = [];
+
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (key && key.startsWith("oidc")) {
+        keysToClear.push(key);
+      }
+    }
+  
+    keysToClear.forEach((key) => sessionStorage.removeItem(key));
+  };
+
+  const handleSignOut = async () => {
+    clearOidcKeys();
+
+    // Explicitly redirect to Cognito logout endpoint
+    const clientId = process.env.NEXT_PUBLIC_COGNITO_CLIENT_ID;
+    const logoutUri = process.env.NEXT_PUBLIC_COGNITO_LOGOUT_REDIRECT_URI;
+    const cognitoDomain = process.env.NEXT_PUBLIC_COGNITO_DOMAIN;
+
+    // console.log(auth.user?.access_token)
+
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`;
   };
+
+  const idToken = auth.user?.id_token;
 
   return (
     <div className="p-6">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl font-bold">Admin Dashboard</h1>
+        <h1 className="text-xl font-bold">Admin dashboard</h1>
         <button
           onClick={handleSignOut}
           className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
@@ -97,9 +117,9 @@ export default function AdminPage() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === "orders" && <OrdersTab />}
-      {activeTab === "products" && <ProductsTab />}
-      {activeTab === "archived" && <ArchivedOrdersTab />}
+      {activeTab === "orders" && <OrdersTab idToken={idToken} />}
+      {activeTab === "products" && <ProductsTab idToken={idToken} />}
+      {activeTab === "archived" && <ArchivedOrdersTab idToken={idToken} />}
     </div>
   );
 }

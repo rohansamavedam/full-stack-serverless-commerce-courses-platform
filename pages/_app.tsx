@@ -9,9 +9,9 @@ import META_CONFIG from "@/utils/metaConfig";
 import { AuthProvider } from "react-oidc-context";
 
 const cognitoAuthConfig = {
-  authority: "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_w19uIV7eK",
-  client_id: "7te95ptrghl9ktlni8rb8uo9kv",
-  redirect_uri: "http://localhost:3000/admin",
+  authority: process.env.NEXT_PUBLIC_COGNITO_AUTHORITY,
+  client_id: process.env.NEXT_PUBLIC_COGNITO_CLIENT_ID,
+  redirect_uri: process.env.NEXT_PUBLIC_COGNITO_LOGIN_REDIRECT_URL,
   response_type: "code",
   scope: "email openid phone",
 };

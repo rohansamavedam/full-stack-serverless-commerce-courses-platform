@@ -106,7 +106,6 @@ export default function AddProduct({ idToken }) {
         throw new Error(`Failed to add product: ${errorResponse.error}`);
       }
 
-      const data = await response.json();
       alert("Product added successfully!");
 
       setIsModalOpen(false); // Close modal

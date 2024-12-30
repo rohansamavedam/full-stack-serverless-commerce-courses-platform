@@ -7,6 +7,9 @@ import 'react-toastify/dist/ReactToastify.css';
 import Head from "next/head";
 import META_CONFIG from "@/utils/metaConfig";
 import { AuthProvider } from "react-oidc-context";
+import Script from "next/script";
+import { useRouter } from "next/router";
+import { useEffect } from "react";
 
 const cognitoAuthConfig = {
   authority: process.env.NEXT_PUBLIC_COGNITO_AUTHORITY,
@@ -17,6 +20,24 @@ const cognitoAuthConfig = {
 };
 
 export default function App({ Component, pageProps }: AppProps) {
+  const router = useRouter();
+  
+  useEffect(() => {
+    const handleRouteChange = (url: string) => {
+      if (typeof window.gtag === "function") {
+        window.gtag("config", process.env.NEXT_PUBLIC_GA_ID, {
+          page_path: url,
+        });
+      }
+    };
+
+    router.events.on("routeChangeComplete", handleRouteChange);
+
+    return () => {
+      router.events.off("routeChangeComplete", handleRouteChange);
+    };
+  }, [router.events]);
+
   return (
     <AuthProvider {...cognitoAuthConfig} >
       <ShopProvider>
@@ -39,6 +60,23 @@ export default function App({ Component, pageProps }: AppProps) {
           <meta name="twitter:description" content={META_CONFIG.twitter.description} />
           <meta name="twitter:image" content={META_CONFIG.twitter.image} />
         </Head>
+
+        {/* Google Analytics Integration */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
+              page_path: window.location.pathname,
+            });
+          `}
+        </Script>
+
         <Navbar />
         <Component {...pageProps} />
         <ToastContainer />

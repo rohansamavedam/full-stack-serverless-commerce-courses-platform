@@ -14,13 +14,6 @@
   --foreground: #000000;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-  --background: #ffffff;
-  --foreground: #000000;
-  }
-}
-
 body {
   color: var(--foreground);
   background: var(--background);

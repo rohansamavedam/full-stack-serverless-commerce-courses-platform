@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import ProductsTab from "@/components/productstab";
 import OrdersTab from "@/components/orderstab";
 import ArchivedOrdersTab from "@/components/archivedorders";
+import LoadingSpinner from "@/components/loadingspinner";
 
 export default function AdminPage() {
   const auth = useAuth();
@@ -19,26 +20,7 @@ export default function AdminPage() {
   if (auth.isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <svg
-          className="animate-spin h-10 w-10 text-blue-500"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v8H4z"
-          ></path>
-        </svg>
+        <LoadingSpinner/>
       </div>
     );
   }
@@ -67,8 +49,6 @@ export default function AdminPage() {
     const clientId = process.env.NEXT_PUBLIC_COGNITO_CLIENT_ID;
     const logoutUri = process.env.NEXT_PUBLIC_COGNITO_LOGOUT_REDIRECT_URI;
     const cognitoDomain = process.env.NEXT_PUBLIC_COGNITO_DOMAIN;
-
-    // console.log(auth.user?.access_token)
 
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`;
   };

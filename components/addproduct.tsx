@@ -88,8 +88,6 @@ export default function AddProduct({ idToken }) {
         images: newProduct.images, // Send only base64 strings
       };
 
-      console.log("Payload being sent to backend:", payload); // Debugging log
-
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/product`,
         {
@@ -110,7 +108,7 @@ export default function AddProduct({ idToken }) {
 
       const data = await response.json();
       alert("Product added successfully!");
-      console.log("Response from backend:", data); // Debugging log
+
       setIsModalOpen(false); // Close modal
       setNewProduct({
         name: "",

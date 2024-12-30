@@ -14,16 +14,17 @@ export default function OrdersTab({ idToken }) {
     try {
       setLoading(true);
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/orders",
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/orders`,
         {
           method: "GET",
-          headers: { 
+          headers: {
             Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json" 
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+            "Content-Type": "application/json",
           },
         }
       );
-
+      
       if (!response.ok) {
         throw new Error("Failed to fetch orders");
       }
@@ -76,12 +77,13 @@ export default function OrdersTab({ idToken }) {
 
     try {
       const response = await fetch(
-        `https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/order`,
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/order`,
         {
           method: "PATCH",
-          headers: { 
+          headers: {
             Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json" 
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({ id: orderId, status: newStatus }),
         }

@@ -12,11 +12,11 @@ export const config = {
 };
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-const orderApiUrl = "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/order";
+const orderApiUrl = process.env.SHIVA_KAILASH_API_PATH + "/order";
 
-if (!process.env.STRIPE_SECRET_KEY || !webhookSecret) {
+if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl) {
   console.error("Missing required environment variables.");
-  throw new Error("Configuration error: Missing STRIPE_SECRET_KEY or STRIPE_WEBHOOK_SECRET.");
+  throw new Error("Configuration error: Missing required environment variables.");
 }
 
 export default async function handler(req, res) {
@@ -60,6 +60,7 @@ export default async function handler(req, res) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "x-api-key": process.env.SHIVA_KAILASH_API_KEY, // Add API key in the headers
           },
           body: JSON.stringify(payload),
         });

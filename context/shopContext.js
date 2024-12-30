@@ -11,7 +11,13 @@ export const ShopProvider = ({ children }) => {
   const fetchProducts = async () => {
     try {
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/products"
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/products`,
+        {
+          method: "GET",
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+          },
+        }
       );
 
       if (!response.ok) {

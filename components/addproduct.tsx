@@ -91,12 +91,13 @@ export default function AddProduct({ idToken }) {
       console.log("Payload being sent to backend:", payload); // Debugging log
 
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/product",
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/product`,
         {
           method: "POST",
           headers: { 
             Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json" 
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
         }

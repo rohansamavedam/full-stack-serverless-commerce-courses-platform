@@ -13,7 +13,14 @@ export default function ProductsTab({ idToken }) {
     try {
       setFetching(true);
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/products"
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/products`,
+        {
+          method: "GET",
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+            "Content-Type": "application/json",
+          },
+        }
       );
 
       if (!response.ok) {
@@ -49,17 +56,18 @@ export default function ProductsTab({ idToken }) {
 
     try {
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/product",
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/product`,
         {
           method: "PATCH",
-          headers: { 
+          headers: {
             Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json" 
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({ id, ...productUpdate }),
         }
       );
-
+      
       if (!response.ok) {
         const errorResponse = await response.json();
         throw new Error(`Failed to update product: ${errorResponse.error}`);
@@ -90,17 +98,18 @@ export default function ProductsTab({ idToken }) {
 
     try {
       const response = await fetch(
-        "https://j51ll9f4r4.execute-api.us-east-1.amazonaws.com/shivakailash-prod/product",
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/product`,
         {
           method: "DELETE",
-          headers: { 
+          headers: {
             Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json" 
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({ id }),
         }
       );
-
+      
       if (!response.ok) {
         const errorResponse = await response.json();
         throw new Error(`Failed to delete product: ${errorResponse.error}`);

@@ -19,7 +19,7 @@ export default function Navbar() {
   };
   
   return (
-    <header className="bg-white sticky top-0 z-50">
+    <header className="bg-slate-50 sticky top-0 z-50">
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
         {/* Left: Logo and Title */}
         <div className="flex items-center space-x-6">

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useShop } from '@/context/shopContext';
 import { useState, useEffect } from 'react';
 import LoadingSpinner from '@/components/loadingspinner';
+import Footer from '@/components/footer';
 
 // Function to generate slug from product name
 const generateSlug = (name) => name.toLowerCase().replace(/\s+/g, '-');
@@ -49,37 +50,7 @@ export default function Shop() {
           </div>
         )}
       </div>
-
-      {/* Sticky Footer */}
-      <footer className="bg-white text-gray-800 py-4 sticky bottom-0">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
-          {/* Copyright */}
-          <div className="text-sm">
-            © {new Date().getFullYear()} Shiva Kailash Shambho
-          </div>
-
-          {/* Contact and Links */}
-          <div className="text-sm text-center md:text-right">
-            <p className="mb-2">
-              Contact:{" "}
-              <a
-                href="mailto:shivakailash114@gmail.com"
-                className="hover:underline"
-              >
-                shivakailash114@gmail.com
-              </a>
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center md:justify-end">
-              <Link href="/privacy-policy" className="hover:underline">
-                Privacy Policy
-              </Link>
-              <Link href="/terms-and-conditions" className="hover:underline">
-                Terms & Conditions
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer/>
     </div>
   );
 }

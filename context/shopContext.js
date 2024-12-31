@@ -40,8 +40,8 @@ export const ShopProvider = ({ children }) => {
       }));
 
       setProducts(formattedProducts);
-    } catch (error) {
-      console.error("Error fetching products:", error);
+    } catch {
+      console.error("Error fetching products");
     }
   };
 

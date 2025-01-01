@@ -10,9 +10,11 @@ const generateSlug = (name) => name.toLowerCase().replace(/\s+/g, '-');
 export default function Shop() {
   const { products } = useShop();
   const [isLoading, setIsLoading] = useState(true);
+  const [sortedProducts, setSortedProducts] = useState([]);
 
   useEffect(() => {
     if (products.length) {
+      setSortedProducts([...products].sort((a, b) => b.price - a.price)); // Sort by price descending
       setIsLoading(false);
     }
   }, [products]);
@@ -23,15 +25,15 @@ export default function Shop() {
       <div className="flex-grow px-20 py-10">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <LoadingSpinner/>
+            <LoadingSpinner />
           </div>
-        ) : products.length === 0 ? (
+        ) : sortedProducts.length === 0 ? (
           <div className="flex items-center justify-center h-64">
             <p className="text-lg text-gray-500">No products to list.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {products.map((product) => (
+            {sortedProducts.map((product) => (
               <Link href={`/shop/${generateSlug(product.name)}`} key={product.id}>
                 <div className="p-4 cursor-pointer">
                   <img
@@ -50,7 +52,7 @@ export default function Shop() {
           </div>
         )}
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 }

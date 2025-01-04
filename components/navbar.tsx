@@ -19,10 +19,10 @@ export default function Navbar() {
   };
   
   return (
-    <header className="bg-slate-50 sticky top-0 z-50">
+    <header className="sticky top-0 z-50">
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
         {/* Left: Logo and Title */}
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center space-x-6 ">
           <img
             alt="Shiva Kailash Logo"
             height={50}
@@ -39,10 +39,10 @@ export default function Navbar() {
 
         {/* Center: Navigation Links */}
         <div className="hidden md:flex space-x-6 ml-[-140px]">
-          <Link href="/shop" className={isActive("/shop")}>
+          <Link href="/shop" className={isActive("/shop") + "text-lg"}>
             Shop
           </Link>
-          <Link href="/consultation" className={isActive("/consultation")}>
+          <Link href="/consultation" className={isActive("/consultation") + "text-lg"}>
             Consultation
           </Link>
         </div>

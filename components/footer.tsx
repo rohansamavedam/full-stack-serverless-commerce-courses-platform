@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-50 text-gray-800 py-6">
+    <footer className="text-gray-800 py-6">
       <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
         {/* Left Section: Branding */}
         <div className="mb-4 md:mb-0 text-center md:text-left">
@@ -13,13 +13,13 @@ export default function Footer() {
 
         {/* Center Section: Links */}
         <div className="flex flex-col md:flex-row gap-6 text-center md:text-right">
-          <Link href="/about" className="text-sm hover:text-blue-500 transition">
+          <Link href="/about" className="text-sm hover:underline transition">
             About
           </Link>
-          <Link href="/privacy-policy" className="text-sm hover:text-blue-500 transition">
+          <Link href="/privacy-policy" className="text-sm hover:underline transition">
             Privacy Policy
           </Link>
-          <Link href="/terms-and-conditions" className="text-sm hover:text-blue-500 transition">
+          <Link href="/terms-and-conditions" className="text-sm hover:underline transition">
             Terms & Conditions
           </Link>
         </div>

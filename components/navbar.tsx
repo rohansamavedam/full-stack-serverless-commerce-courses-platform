@@ -19,7 +19,7 @@ export default function Navbar() {
   };
   
   return (
-    <header className="sticky top-0 z-50">
+    <header className="top-0 z-50">
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
         {/* Left: Logo and Title */}
         <div className="flex items-center space-x-6 ">
@@ -38,11 +38,11 @@ export default function Navbar() {
         </div>
 
         {/* Center: Navigation Links */}
-        <div className="hidden md:flex space-x-6 ml-[-140px]">
-          <Link href="/shop" className={isActive("/shop") + "text-lg"}>
+        <div className="hidden md:flex space-x-6 ml-[-160px]">
+          <Link href="/shop" className={isActive("/shop") + "text-lg font-futura-light"}>
             Shop
           </Link>
-          <Link href="/consultation" className={isActive("/consultation") + "text-lg"}>
+          <Link href="/consultation" className={isActive("/consultation") + "text-lg font-futura-light"}>
             Consultation
           </Link>
         </div>

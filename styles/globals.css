@@ -5,8 +5,13 @@
 @font-face {
   font-family: 'Futura Light';
   src: url('../pages/fonts/futuralight.otf') format('opentype');
-  font-weight: 500; /* Light */
+  font-weight: 500;
   font-style: normal;
+}
+
+@font-face {
+  font-family: 'Avenir';
+  src: url('../pages/fonts/avenir.otf') format('opentype');
 }
 
 :root {
@@ -17,5 +22,9 @@
 body {
   color: var(--foreground);
   background: var(--background);
+  font-family: 'Avenir', Arial, Helvetica, sans-serif;
+}
+
+.font-futura-light {
   font-family: 'Futura Light', Arial, Helvetica, sans-serif;
 }

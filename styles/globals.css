@@ -3,10 +3,8 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: 'Futura Light';
-  src: url('../pages/fonts/futuralight.otf') format('opentype');
-  font-weight: 500;
-  font-style: normal;
+  font-family: 'Avenir Light';
+  src: url('../pages/fonts/avenirlight.otf') format('opentype');
 }
 
 @font-face {
@@ -25,6 +23,6 @@ body {
   font-family: 'Avenir', Arial, Helvetica, sans-serif;
 }
 
-.font-futura-light {
-  font-family: 'Futura Light', Arial, Helvetica, sans-serif;
+.font-avenir-light {
+  font-family: 'Avenir Light', Arial, Helvetica, sans-serif;
 }

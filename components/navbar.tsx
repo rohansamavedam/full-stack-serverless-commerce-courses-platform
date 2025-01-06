@@ -22,7 +22,7 @@ export default function Navbar() {
     <header className="top-0 z-50">
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
         {/* Left: Logo and Title */}
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center space-x-6 font-futura-light">
           <img
             alt="Shiva Kailash Logo"
             height={50}
@@ -38,17 +38,17 @@ export default function Navbar() {
         </div>
 
         {/* Center: Navigation Links */}
-        <div className="hidden md:flex space-x-6 ml-[-160px]">
-          <Link href="/shop" className={isActive("/shop") + "text-lg font-avenir-light"}>
+        <div className="hidden md:flex space-x-6 ml-[-160px] font-futura-light">
+          <Link href="/shop" className={isActive("/shop") + "text-md"}>
             Shop
           </Link>
-          <Link href="/consultation" className={isActive("/consultation") + "text-lg font-avenir-light"}>
+          <Link href="/consultation" className={isActive("/consultation") + "text-md"}>
             Consultation
           </Link>
         </div>
 
         {/* Right: Cart and Burger Menu */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 font-futura-light">
           <button
             className="text-sm"
             onClick={toggleCart}
@@ -67,7 +67,7 @@ export default function Navbar() {
 
       {/* Dropdown Menu for Small Screens */}
       {isMenuOpen && (
-        <div className="flex flex-col items-center py-4 md:hidden space-y-2">
+        <div className="flex flex-col items-center py-4 md:hidden space-y-2 font-futura-light">
           <Link href="/shop" className={isActive("/shop")}>
             Shop
           </Link>

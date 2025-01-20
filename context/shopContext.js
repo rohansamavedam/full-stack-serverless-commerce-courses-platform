@@ -4,6 +4,7 @@ const ShopContext = createContext();
 
 export const ShopProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
+  const [videos, setVideos] = useState([]);
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -42,6 +43,42 @@ export const ShopProvider = ({ children }) => {
       setProducts(formattedProducts);
     } catch {
       console.error("Error fetching products");
+    }
+  };
+
+  // Fetch videos from API Gateway
+  const fetchVideos = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/videos`,
+        {
+          method: "GET",
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch videos");
+      }
+
+      const data = await response.json();
+      const fetchedVideos = JSON.parse(data.body).videos;
+
+      // Map API response to the expected structure for videos
+      const formattedVideos = fetchedVideos.map((video) => ({
+        id: video.id,
+        title: video.title,
+        cost: video.cost,
+        description: video.description,
+        refundPolicy: video.refundPolicy,
+        thumbnailUrls: video.thumbnailUrls, // Array of thumbnail URLs
+      }));
+
+      setVideos(formattedVideos);
+    } catch {
+      console.error("Error fetching videos");
     }
   };
 
@@ -89,16 +126,19 @@ export const ShopProvider = ({ children }) => {
     setIsCartOpen((prev) => !prev);
   };
 
-  // Fetch products when the provider mounts
+  // Fetch products and videos when the provider mounts
   useEffect(() => {
     fetchProducts();
+    fetchVideos();
   }, []);
 
   return (
     <ShopContext.Provider
       value={{
         products,
+        videos,
         fetchProducts,
+        fetchVideos,
         cart,
         addToCart,
         updateQuantity,

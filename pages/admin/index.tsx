@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import ProductsTab from "@/components/productstab";
 import OrdersTab from "@/components/orderstab";
 import ArchivedOrdersTab from "@/components/archivedorders";
+import ExclusiveVideosTab from "@/components/exclusivevideostab";
 import LoadingSpinner from "@/components/loadingspinner";
 
 export default function AdminPage() {
@@ -20,7 +21,7 @@ export default function AdminPage() {
   if (auth.isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <LoadingSpinner/>
+        <LoadingSpinner />
       </div>
     );
   }
@@ -38,7 +39,7 @@ export default function AdminPage() {
         keysToClear.push(key);
       }
     }
-  
+
     keysToClear.forEach((key) => sessionStorage.removeItem(key));
   };
 
@@ -88,6 +89,14 @@ export default function AdminPage() {
         </button>
         <button
           className={`px-4 py-2 ${
+            activeTab === "exclusiveVideos" ? "border-b-2 border-blue-500" : ""
+          }`}
+          onClick={() => setActiveTab("exclusiveVideos")}
+        >
+          Exclusive Videos
+        </button>
+        <button
+          className={`px-4 py-2 ${
             activeTab === "archived" ? "border-b-2 border-blue-500" : ""
           }`}
           onClick={() => setActiveTab("archived")}
@@ -99,6 +108,7 @@ export default function AdminPage() {
       {/* Tab Content */}
       {activeTab === "orders" && <OrdersTab idToken={idToken} />}
       {activeTab === "products" && <ProductsTab idToken={idToken} />}
+      {activeTab === "exclusiveVideos" && <ExclusiveVideosTab idToken={idToken} />}
       {activeTab === "archived" && <ArchivedOrdersTab idToken={idToken} />}
     </div>
   );

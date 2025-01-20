@@ -45,6 +45,9 @@ export default function Navbar() {
           <Link href="/consultation" className={isActive("/consultation") + "text-md"}>
             Consultation
           </Link>
+          <Link href="/exclusive-videos" className={isActive("/exclusive-videos") + "text-md"}>
+            Exclusive Videos
+          </Link>
         </div>
 
         {/* Right: Cart and Burger Menu */}
@@ -73,6 +76,9 @@ export default function Navbar() {
           </Link>
           <Link href="/consultation" className={isActive("/consultation")}>
             Consultation
+          </Link>
+          <Link href="/exclusive-videos" className={isActive("/exclusive-videos")}>
+            Exclusive Videos
           </Link>
         </div>
       )}

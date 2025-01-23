@@ -202,6 +202,17 @@ export default function ExclusiveVideosTab({ idToken }) {
                 </div>
 
                 <div>
+                  <label className="block text-sm font-bold text-gray-600">Duration</label>
+                  <input
+                    value={editedVideo.duration || video.duration}
+                    onChange={(e) =>
+                      handleFieldChange(video.id, "duration", e.target.value)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                  />
+                </div>
+
+                <div>
                   <label className="block text-sm font-bold text-gray-600">Description</label>
                   <textarea
                     value={editedVideo.description || video.description}

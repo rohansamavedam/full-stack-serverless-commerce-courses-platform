@@ -1,6 +1,8 @@
 import KailashLayout from '@/components/kailashlayout';
+import VideoBuyNow from '@/components/videobuynow';
 import { useShop } from '@/context/shopContext';
 import { useRouter } from 'next/router';
+import Image from 'next/image';
 import { useState } from 'react';
 
 export default function Video() {
@@ -36,32 +38,38 @@ export default function Video() {
         {/* Main Content */}
         <div className="flex flex-col lg:flex-row lg:items-start gap-2 max-w-5xl mx-auto">
           {/* Left Column - Thumbnails and Details */}
-          <div className="flex flex-col w-full lg:w-2/4">
+          <div className="flex flex-col w-full lg:w-2/4 relative">
             {/* Main Thumbnail */}
-            <img
-              src={selectedThumbnail}
-              alt={video.title}
-              className="mb-4 max-w-md"
-            />
+            <div className="relative inline-block">
+              <Image
+                src={selectedThumbnail}
+                alt={video.title}
+                className="mb-4 max-w-md w-full object-cover relative"
+                layout="responsive"
+                width={640}
+                height={360}
+              />
+              {/* Overlay for video duration */}
+              <div className="absolute bottom-6 left-2 bg-black text-white text-xs font-semibold px-2 py-1 rounded opacity-80 pointer-events-none">
+                <p>{video.duration}</p>
+              </div>
+            </div>
 
             {/* Thumbnail Selector */}
-            <div className="flex gap-4">
+            <div className="flex gap-4 mt-4">
               {video.thumbnailUrls.map((thumbnail, index) => (
-                <img
+                <Image
                   key={index}
                   src={thumbnail}
                   alt={`Thumbnail ${index + 1}`}
                   className={`w-14 h-14 object-cover cursor-pointer border ${
                     selectedThumbnail === thumbnail ? 'border-blue-500' : 'border-gray-300'
                   }`}
+                  width={56}
+                  height={56}
                   onClick={() => handleThumbnailClick(thumbnail)}
                 />
               ))}
-            </div>
-
-            {/* Video Description */}
-            <div className="mt-4">
-              <p>{video.description}</p>
             </div>
           </div>
 
@@ -73,11 +81,21 @@ export default function Video() {
             {/* Cost */}
             <p className="text-2xl font-semibold">${video.cost}.00</p>
 
+            <div className="mt-4">
+              <p>{video.description}</p>
+            </div>
+
             {/* Accordion */}
-            <div className="mt-6">
-              <details className="mb-2">
+            <div>
+              <VideoBuyNow video={video} />
+              <details className="mt-8">
                 <summary className="cursor-pointer text-lg">REFUND POLICY</summary>
                 <p className="text-gray-600 mt-2">{video.refundPolicy}</p>
+              </details>
+              <details className="mt-2">
+                <summary className="cursor-pointer text-lg">HOW TO SEE VIDEO</summary>
+                <p className="text-gray-600 mt-2">After completing your purchase, you will receive an email containing a 
+                  private link to access the video. Use this link to watch your exclusive content.</p>
               </details>
             </div>
           </div>

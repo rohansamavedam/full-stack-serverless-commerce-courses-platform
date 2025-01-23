@@ -48,6 +48,9 @@ export default async function handler(req, res) {
           quantity: item.quantity,
         })),
         mode: 'payment',
+        phone_number_collection: {
+          enabled: true
+        },
         shipping_address_collection: {
           allowed_countries: ALLOWED_COUNTRIES, 
         },

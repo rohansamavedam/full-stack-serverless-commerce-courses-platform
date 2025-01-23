@@ -4,6 +4,7 @@ import ProductsTab from "@/components/productstab";
 import OrdersTab from "@/components/orderstab";
 import ArchivedOrdersTab from "@/components/archivedorders";
 import ExclusiveVideosTab from "@/components/exclusivevideostab";
+import VideoOrdersTab from "@/components/videoorderstab";
 import LoadingSpinner from "@/components/loadingspinner";
 
 export default function AdminPage() {
@@ -97,6 +98,14 @@ export default function AdminPage() {
         </button>
         <button
           className={`px-4 py-2 ${
+            activeTab === "videoOrders" ? "border-b-2 border-blue-500" : ""
+          }`}
+          onClick={() => setActiveTab("videoOrders")}
+        >
+          Video Orders
+        </button>
+        <button
+          className={`px-4 py-2 ${
             activeTab === "archived" ? "border-b-2 border-blue-500" : ""
           }`}
           onClick={() => setActiveTab("archived")}
@@ -109,6 +118,7 @@ export default function AdminPage() {
       {activeTab === "orders" && <OrdersTab idToken={idToken} />}
       {activeTab === "products" && <ProductsTab idToken={idToken} />}
       {activeTab === "exclusiveVideos" && <ExclusiveVideosTab idToken={idToken} />}
+      {activeTab === "videoOrders" && <VideoOrdersTab idToken={idToken} />}
       {activeTab === "archived" && <ArchivedOrdersTab idToken={idToken} />}
     </div>
   );

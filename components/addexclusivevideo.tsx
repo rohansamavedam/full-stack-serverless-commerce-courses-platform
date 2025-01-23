@@ -8,6 +8,7 @@ export default function AddExclusiveVideo({ idToken }) {
     cost: "",
     refundPolicy: "",
     privateVideoUrl: "",
+    duration: "",
     thumbnails: [], // Store base64 strings of uploaded thumbnails
   });
   const [loading, setLoading] = useState(false);
@@ -54,6 +55,25 @@ export default function AddExclusiveVideo({ idToken }) {
     });
   };
 
+  // Reorder thumbnails
+  const moveThumbnail = (index, direction) => {
+    setNewVideo((prev) => {
+      const thumbnails = [...prev.thumbnails];
+      const targetIndex = index + direction;
+
+      if (targetIndex < 0 || targetIndex >= thumbnails.length) {
+        return prev; // Ignore if the target index is out of bounds
+      }
+
+      // Swap thumbnails
+      const temp = thumbnails[targetIndex];
+      thumbnails[targetIndex] = thumbnails[index];
+      thumbnails[index] = temp;
+
+      return { ...prev, thumbnails };
+    });
+  };
+
   // Add a new exclusive video
   const handleAddVideo = async () => {
     setLoading(true);
@@ -64,6 +84,7 @@ export default function AddExclusiveVideo({ idToken }) {
         cost: parseFloat(newVideo.cost),
         refundPolicy: newVideo.refundPolicy,
         privateVideoUrl: newVideo.privateVideoUrl,
+        duration: newVideo.duration,
         thumbnails: newVideo.thumbnails, // Send only base64 strings
       };
 
@@ -94,6 +115,7 @@ export default function AddExclusiveVideo({ idToken }) {
         cost: "",
         refundPolicy: "",
         privateVideoUrl: "",
+        duration: "",
         thumbnails: [],
       }); // Reset form
     } catch (error) {
@@ -147,6 +169,19 @@ export default function AddExclusiveVideo({ idToken }) {
                   onChange={(e) => setNewVideo({ ...newVideo, title: e.target.value })}
                   className="w-full border px-2 py-1 rounded"
                   placeholder="Enter video title"
+                  required
+                />
+              </div>
+
+              {/* Duration */}
+              <div>
+                <label className="block text-sm font-bold mb-1">Duration</label>
+                <input
+                  type="text"
+                  value={newVideo.duration}
+                  onChange={(e) => setNewVideo({ ...newVideo, duration: e.target.value })}
+                  className="w-full border px-2 py-1 rounded"
+                  placeholder="Enter duration (e.g., 10:00)"
                   required
                 />
               </div>
@@ -219,6 +254,22 @@ export default function AddExclusiveVideo({ idToken }) {
                         alt={`Thumbnail ${index + 1}`}
                         className="w-14 h-14 object-cover border rounded"
                       />
+                      <div className="flex gap-1 mt-1 justify-center">
+                        <button
+                          type="button"
+                          onClick={() => moveThumbnail(index, -1)}
+                          className="text-xs bg-gray-300 px-2 py-1 rounded hover:bg-gray-400"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveThumbnail(index, 1)}
+                          className="text-xs bg-gray-300 px-2 py-1 rounded hover:bg-gray-400"
+                        >
+                          ↓
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -11,8 +11,10 @@ export const config = {
   },
 };
 
+// Environment variable validation
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-const orderApiUrl = process.env.SHIVA_KAILASH_API_PATH + "/order";
+const orderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/order`;
+const videoOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/videoorder`;
 
 if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl) {
   console.error("Missing required environment variables.");
@@ -20,6 +22,7 @@ if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILA
 }
 
 export default async function handler(req, res) {
+  // Ensure the request is a POST
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).end("Method Not Allowed");
@@ -27,11 +30,10 @@ export default async function handler(req, res) {
 
   let event;
 
+  // Verify the Stripe webhook signature
   try {
     const rawBody = await buffer(req);
     const signature = req.headers["stripe-signature"];
-
-    // Verify the webhook signature
     event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
   } catch (err) {
     console.error("Webhook signature verification failed:", err.message);
@@ -39,40 +41,11 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Handle Stripe event types
     switch (event.type) {
-      case "checkout.session.completed": {
-        const session = event.data.object;
-
-        // Extract required details
-        const payload = {
-          sessionId: session.id,
-          amountSubtotal: session.amount_subtotal,
-          amountTotal: session.amount_total,
-          currency: session.currency,
-          customerDetails: session.customer_details,
-          shippingDetails: session.shipping_details,
-          paymentStatus: session.payment_status,
-          items: JSON.parse(session.metadata.cart || "[]"), // Cart metadata from session
-        };
-
-        // Call API Gateway to trigger Lambda
-        const response = await fetch(orderApiUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": process.env.SHIVA_KAILASH_API_KEY, // Add API key in the headers
-          },
-          body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-          console.error(`Order creation failed: ${await response.text()}`);
-          throw new Error("Failed to create order.");
-        }
-
-        console.info("Order created successfully.");
+      case "checkout.session.completed":
+        await handleCheckoutSessionCompleted(event);
         break;
-      }
 
       default:
         console.warn(`Unhandled event type: ${event.type}`);
@@ -83,4 +56,89 @@ export default async function handler(req, res) {
     console.error("Error processing webhook event:", error.message);
     res.status(500).json({ error: "Internal Server Error." });
   }
+}
+
+/**
+ * Handle checkout.session.completed event
+ * @param {object} event - Stripe event object
+ */
+async function handleCheckoutSessionCompleted(event) {
+  const session = event.data.object;
+
+  if (session.metadata && session.metadata.video) {
+    await processVideoOrder(session);
+  } else {
+    await processProductOrder(session);
+  }
+}
+
+/**
+ * Process a video order
+ * @param {object} session - Stripe session object
+ */
+async function processVideoOrder(session) {
+  const payload = {
+    sessionId: session.id,
+    amountSubtotal: session.amount_subtotal,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    customerDetails: session.customer_details,
+    paymentStatus: session.payment_status,
+    video: JSON.parse(session.metadata.video),
+  };
+
+  console.log("Processing video order:", payload);
+
+  const response = await fetch(videoOrderApiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": process.env.SHIVA_KAILASH_API_KEY,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Video order creation failed: ${errorText}`);
+    throw new Error("Failed to create video order.");
+  }
+
+  console.info("Video order created successfully and email sent to user.");
+}
+
+/**
+ * Process a product order
+ * @param {object} session - Stripe session object
+ */
+async function processProductOrder(session) {
+  const payload = {
+    sessionId: session.id,
+    amountSubtotal: session.amount_subtotal,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    customerDetails: session.customer_details,
+    shippingDetails: session.shipping_details,
+    paymentStatus: session.payment_status,
+    items: JSON.parse(session.metadata.cart || "[]"),
+  };
+
+  console.log("Processing product order:", payload);
+
+  const response = await fetch(orderApiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": process.env.SHIVA_KAILASH_API_KEY,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Product order creation failed: ${errorText}`);
+    throw new Error("Failed to create product order.");
+  }
+
+  console.info("Product order created successfully.");
 }

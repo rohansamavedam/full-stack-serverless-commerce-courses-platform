@@ -72,6 +72,7 @@ export const ShopProvider = ({ children }) => {
         title: video.title,
         cost: video.cost,
         description: video.description,
+        duration: video.duration,
         refundPolicy: video.refundPolicy,
         thumbnailUrls: video.thumbnailUrls, // Array of thumbnail URLs
       }));

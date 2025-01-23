@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import LoadingSpinner from '@/components/loadingspinner';
 import Footer from '@/components/footer';
 import KailashLayout from '@/components/kailashlayout';
+import VideoBuyNow from '@/components/videobuynow';
+import Image from 'next/image';
 
 // Function to generate slug from video title
 const generateSlug = (title) => title.toLowerCase().replace(/\s+/g, '-');
@@ -37,13 +39,22 @@ export default function ExclusiveVideos() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {sortedVideos.map((video) => (
                 <Link href={`/exclusive-videos/${generateSlug(video.title)}`} key={video.id}>
-                  <div className="p-4 cursor-pointer">
-                    <img
-                      src={video.thumbnailUrls && video.thumbnailUrls[0] ? video.thumbnailUrls[0] : '/placeholder.png'} // Safely access the first thumbnail
-                      alt={video.title}
-                      className="h-50 w-50 object-cover mb-6"
-                    />
-                    <h2 className="text-lg font-bold">{video.title}</h2>
+                  <div className="p-4 cursor-pointer relative">
+                    <div className="relative">
+                      <Image
+                        src={video.thumbnailUrls && video.thumbnailUrls[0] ? video.thumbnailUrls[0] : '/placeholder.png'}
+                        alt={video.title}
+                        layout="responsive"
+                        width={200}
+                        height={112}
+                        className="object-cover"
+                      />
+                      {/* Overlay for video duration */}
+                      <div className="absolute bottom-2 right-2 bg-black text-white text-xs font-semibold px-2 py-1 rounded opacity-80">
+                        {video.duration}
+                      </div>
+                    </div>
+                    <h2 className="text-lg font-bold mt-3">{video.title}</h2>
                     <p className="text-lg">${video.cost}.00</p>
                   </div>
                 </Link>

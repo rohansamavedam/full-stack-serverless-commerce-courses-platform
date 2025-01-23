@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import { useEffect } from "react";
-import Image from "next/image";
+import KailashLayout from "@/components/kailashlayout";
 
 export default function SuccessPage() {
   const router = useRouter();
@@ -34,19 +34,9 @@ export default function SuccessPage() {
   }
 
   return (
-    <div className="relative min-h-screen">
-      {/* Background Image */}
-      <Image
-        src="/kailash.jpeg"
-        alt="Kailash Mountain"
-        layout="fill"
-        objectFit="cover"
-        priority
-        className="z-0"
-      />
-
+    <KailashLayout isOpacityEnabled={true}>
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center min-h-screen px-4 pt-20" style={{ paddingTop: "60px" }}>
+      <div className="relative z-10 flex flex-col items-center px-4 pt-20" style={{ paddingTop: "60px" }}>
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Thank you for your purchase!</h1>
         <div className="bg-white p-6 text-center">
           <p className="text-lg font-medium text-gray-600 mb-2">
@@ -76,6 +66,6 @@ export default function SuccessPage() {
           Continue Shopping
         </button>
       </div>
-    </div>
+    </KailashLayout>
   );
 }

@@ -15,8 +15,9 @@ export const config = {
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 const orderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/order`;
 const videoOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/videoorder`;
+const donateApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/donation`;
 
-if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl) {
+if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl || !videoOrderApiUrl || !donateApiUrl) {
   console.error("Missing required environment variables.");
   throw new Error("Configuration error: Missing required environment variables.");
 }
@@ -67,9 +68,47 @@ async function handleCheckoutSessionCompleted(event) {
 
   if (session.metadata && session.metadata.video) {
     await processVideoOrder(session);
-  } else {
+  } else if (session.metadata && session.metadata.donate) {
+    await processDonation(session);
+  }
+  else {
     await processProductOrder(session);
   }
+}
+
+/**
+ * Process a video order
+ * @param {object} session - Stripe session object
+ */
+async function processDonation(session) {
+  const payload = {
+    sessionId: session.id,
+    amountSubtotal: session.amount_subtotal,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    customerDetails: session.customer_details,
+    paymentStatus: session.payment_status,
+    donationMetadata: JSON.parse(session.metadata.donate),
+  };
+
+  console.log("Processing donation:", payload);
+
+  const response = await fetch(donateApiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": process.env.SHIVA_KAILASH_API_KEY,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Donation creation failed: ${errorText}`);
+    throw new Error("Failed to create donation");
+  }
+
+  console.info("Donation created successfully");
 }
 
 /**

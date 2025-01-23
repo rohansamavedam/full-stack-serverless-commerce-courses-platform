@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import AddExclusiveVideo from "./addExclusiveVideo";
+import AddExclusiveVideo from "./addexclusivevideo";
 import LoadingSpinner from "./loadingspinner";
 
 export default function ExclusiveVideosTab({ idToken }) {

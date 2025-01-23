@@ -22,6 +22,9 @@ export default function Footer() {
           <Link href="/terms-and-conditions" className="text-sm hover:underline transition">
             Terms & Conditions
           </Link>
+          <Link href="/donate" className="text-sm hover:underline transition">
+            Donate
+          </Link>
         </div>
 
         {/* Right Section: Contact */}

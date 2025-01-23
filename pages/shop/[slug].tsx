@@ -1,7 +1,9 @@
 import KailashLayout from '@/components/kailashlayout';
+import ProductBuyNow from '@/components/productbuynow';
 import { useShop } from '@/context/shopContext';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
+import { BsCart3 } from "react-icons/bs";
 
 export default function Item() {
   const router = useRouter();
@@ -34,7 +36,7 @@ export default function Item() {
   };
 
   return (
-    <KailashLayout isOpacityEnabled={true} >
+    <KailashLayout isOpacityEnabled={true}>
       <div className="px-20 py-10">
         <div className="mb-6 text-sm">
           <span className="cursor-pointer hover:underline" onClick={() => router.push('/shop')}>
@@ -102,18 +104,24 @@ export default function Item() {
               />
             </div>
 
-            {/* Add to Cart Button */}
-            <button
-              onClick={handleAddToCart}
-              className={`mt-4 w-full py-2 rounded ${
-                product.inventory <= 0
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gray-700 text-white hover:bg-gray-600'
-              }`}
-              disabled={product.inventory <= 0}
-            >
-              Add to Cart
-            </button>
+            {/* Action Buttons */}
+            <div className="flex items-center mt-4 gap-2">
+              {/* Add to Cart Button */}
+              <button
+                onClick={handleAddToCart}
+                className={`flex items-center justify-center border border-gray-300 w-1/4 py-2 rounded hover:bg-gray-200 ${
+                  product.inventory <= 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-transparent text-gray-700'
+                }`}
+                disabled={product.inventory <= 0}
+              >
+                <BsCart3 className="text-lg" />
+              </button>
+
+              {/* Buy Now Button */}
+              <ProductBuyNow product={product} quantity={quantity} />
+            </div>
 
             {/* Accordion */}
             <div className="mt-6">

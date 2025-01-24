@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { useRouter } from 'next/router';
 
 export default function ProductBuyNow({ product, quantity }) {
   const [isProcessing, setIsProcessing] = useState(false);
-  const router = useRouter();
 
   const handleBuyNow = async () => {
     if (isProcessing) return;

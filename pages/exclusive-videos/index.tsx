@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import LoadingSpinner from '@/components/loadingspinner';
 import Footer from '@/components/footer';
 import KailashLayout from '@/components/kailashlayout';
-import VideoBuyNow from '@/components/videobuynow';
 import Image from 'next/image';
 
 // Function to generate slug from video title

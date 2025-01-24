@@ -45,7 +45,13 @@ export default function Shop() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {sortedProducts.map((product) => (
                 <Link href={`/shop/${generateSlug(product.name)}`} key={product.id}>
-                  <div className="p-4 cursor-pointer">
+                  <div className="relative p-4 cursor-pointer">
+                    {/* Scarcity Flag */}
+                    {product.inventory > 0 && product.inventory <= 3 && (
+                      <div className="absolute top-0 left-0 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-br-lg">
+                        ONLY {product.inventory} LEFT
+                      </div>
+                    )}
                     <img
                       src={product.images && product.images[0] ? product.images[0] : '/placeholder.png'} // Safely access the first image
                       alt={product.name}

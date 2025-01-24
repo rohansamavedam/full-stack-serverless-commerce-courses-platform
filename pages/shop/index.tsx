@@ -15,7 +15,15 @@ export default function Shop() {
 
   useEffect(() => {
     if (products.length) {
-      setSortedProducts([...products].sort((a, b) => b.price - a.price)); // Sort by price descending
+      const sorted = [...products].sort((a, b) => {
+        // Push out-of-stock items to the end
+        if (a.inventory <= 0 && b.inventory > 0) return 1;
+        if (a.inventory > 0 && b.inventory <= 0) return -1;
+
+        // Sort by price descending for in-stock items
+        return b.price - a.price;
+      });
+      setSortedProducts(sorted);
       setIsLoading(false);
     }
   }, [products]);

@@ -12,7 +12,7 @@ const generateSlug = (title) => title.toLowerCase().replace(/\s+/g, '-');
 
 export default function ExclusiveVideos() {
   const { videos } = useShop();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [sortedVideos, setSortedVideos] = useState([]);
 
   useEffect(() => {

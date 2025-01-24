@@ -43,10 +43,10 @@ export default function Navbar() {
             Shop
           </Link>
           <Link href="/consultation" className={isActive("/consultation") + "text-md"}>
-            Consultation
+            Coaching
           </Link>
           <Link href="/exclusive-videos" className={isActive("/exclusive-videos") + "text-md"}>
-            Exclusive Videos
+            Wisdom
           </Link>
         </div>
 
@@ -75,10 +75,10 @@ export default function Navbar() {
             Shop
           </Link>
           <Link href="/consultation" className={isActive("/consultation")}>
-            Consultation
+            Coaching
           </Link>
           <Link href="/exclusive-videos" className={isActive("/exclusive-videos")}>
-            Exclusive Videos
+            Wisdom
           </Link>
         </div>
       )}

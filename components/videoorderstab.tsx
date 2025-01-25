@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import LoadingSpinner from "./loadingspinner";
 
 export default function VideoOrdersTab({ idToken }) {
@@ -73,9 +74,16 @@ export default function VideoOrdersTab({ idToken }) {
             return (
               <div
                 key={order.id}
-                className="bg-white border rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
-                onClick={() => handleToggleExpand(order.id)} // Make the entire card clickable
+                className="bg-white border rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow relative"
               >
+                {/* Expand/Collapse Button */}
+                <button
+                  className="absolute top-4 right-4 text-gray-600 hover:text-gray-800 focus:outline-none"
+                  onClick={() => handleToggleExpand(order.id)}
+                >
+                  {isExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
+                </button>
+
                 <div className="grid grid-cols-3 gap-4 items-start">
                   {/* Video Details */}
                   <div>

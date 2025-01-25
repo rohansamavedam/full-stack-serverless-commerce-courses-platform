@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import LoadingSpinner from "./loadingspinner";
 
 export default function ArchivedOrdersTab({ idToken }) {
@@ -23,7 +24,7 @@ export default function ArchivedOrdersTab({ idToken }) {
           },
         }
       );
-      
+
       if (!response.ok) {
         throw new Error("Failed to fetch archived orders");
       }
@@ -100,7 +101,7 @@ export default function ArchivedOrdersTab({ idToken }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoadingSpinner/>
+        <LoadingSpinner />
       </div>
     );
   }
@@ -120,9 +121,16 @@ export default function ArchivedOrdersTab({ idToken }) {
             return (
               <div
                 key={order.id}
-                className="bg-white border rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
-                onClick={() => handleToggleExpand(order.id)} // Make the entire card clickable
+                className="bg-white border rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow relative"
               >
+                {/* Expand/Collapse Button */}
+                <button
+                  className="absolute top-4 right-4 text-gray-600 hover:text-gray-800 focus:outline-none"
+                  onClick={() => handleToggleExpand(order.id)}
+                >
+                  {isExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
+                </button>
+
                 <div className="grid grid-cols-3 gap-4 items-start">
                   {/* Items List */}
                   <div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import AddExclusiveVideo from "./addexclusivevideo";
+import CountdownTimer from "./countdowntimer";
 import LoadingSpinner from "./loadingspinner";
 
 export default function ExclusiveVideosTab({ idToken }) {
@@ -246,6 +247,35 @@ export default function ExclusiveVideosTab({ idToken }) {
                       handleFieldChange(video.id, "privateVideoUrl", e.target.value)
                     }
                     className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-600">End Date</label>
+                  {video.endDate ? (
+                    <>
+                      <p className="text-sm text-gray-500">
+                        Current: {new Date(video.endDate).toLocaleString()}
+                      </p>
+                      <CountdownTimer
+                        endDate={video.endDate}
+                        shortForm={false}
+                        onTimerEnd={() => {}}
+                      />
+                    </>
+                  ) : (
+                    <p className="text-sm text-gray-500">No end date set</p>
+                  )}
+                  <input
+                    type="datetime-local"
+                    value={
+                      editedVideo.endDate ||
+                      (video.endDate ? new Date(video.endDate).toISOString().slice(0, -1) : "")
+                    }
+                    onChange={(e) =>
+                      handleFieldChange(video.id, "endDate", e.target.value)
+                    }
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg mt-2"
                   />
                 </div>
               </div>

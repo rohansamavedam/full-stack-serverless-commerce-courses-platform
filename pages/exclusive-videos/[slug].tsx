@@ -1,9 +1,10 @@
 import KailashLayout from '@/components/kailashlayout';
 import VideoBuyNow from '@/components/videobuynow';
+import CountdownTimer from '@/components/countdowntimer'; // Assuming your CountdownTimer component
 import { useShop } from '@/context/shopContext';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Video() {
   const router = useRouter();
@@ -16,6 +17,23 @@ export default function Video() {
   );
 
   const [selectedThumbnail, setSelectedThumbnail] = useState(video?.thumbnailUrls[0]); // Default to first thumbnail
+
+  useEffect(() => {
+    if (!video) return;
+
+    if (video.endDate) {
+      const endDate = new Date(video.endDate);
+
+      // Redirect if the video has expired
+      if (endDate <= new Date()) {
+        router.push('/exclusive-videos');
+      }
+    }
+  }, [video, router]);
+
+  const handleTimerEnd = () => {
+    router.push('/exclusive-videos'); // Redirect when the timer ends
+  };
 
   if (!video) {
     return <p>Video not found.</p>;
@@ -74,7 +92,7 @@ export default function Video() {
           </div>
 
           {/* Right Column - Video Details */}
-          <div className="flex flex-col w-full lg:w-1/3 gap-3 lg:ml-4">
+          <div className="flex flex-col w-full lg:w-1/3 gap-4 lg:ml-4">
             {/* Video Title */}
             <h1 className="text-2xl font-bold">{video.title}</h1>
 
@@ -83,19 +101,28 @@ export default function Video() {
 
             <div className="mt-4">
               <p>{video.description}</p>
+            </div>     
+            <div className="w-full">
+              {video.endDate && new Date(video.endDate) > new Date() && (
+                <div className="text-red-500 text-sm font-bold">
+                  <CountdownTimer endDate={video.endDate} onTimerEnd={handleTimerEnd} />
+                </div>
+              )}   
+              <VideoBuyNow video={video} />
             </div>
 
             {/* Accordion */}
             <div>
-              <VideoBuyNow video={video} />
               <details className="mt-8">
                 <summary className="cursor-pointer text-lg">REFUND POLICY</summary>
                 <p className="text-gray-600 mt-2">{video.refundPolicy}</p>
               </details>
               <details className="mt-2">
                 <summary className="cursor-pointer text-lg">HOW TO SEE VIDEO</summary>
-                <p className="text-gray-600 mt-2">After completing your purchase, you will receive an email containing a 
-                  private link to access the video. Use this link to watch your exclusive content.</p>
+                <p className="text-gray-600 mt-2">
+                  After completing your purchase, you will receive an email containing a 
+                  private link to access the video. Use this link to watch your exclusive content.
+                </p>
               </details>
             </div>
           </div>

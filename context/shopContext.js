@@ -75,6 +75,7 @@ export const ShopProvider = ({ children }) => {
         duration: video.duration,
         refundPolicy: video.refundPolicy,
         thumbnailUrls: video.thumbnailUrls, // Array of thumbnail URLs
+        endDate: video.endDate
       }));
 
       setVideos(formattedVideos);

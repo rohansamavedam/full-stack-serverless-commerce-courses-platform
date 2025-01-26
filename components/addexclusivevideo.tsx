@@ -10,8 +10,10 @@ export default function AddExclusiveVideo({ idToken }) {
     privateVideoUrl: "",
     duration: "",
     thumbnails: [], // Store base64 strings of uploaded thumbnails
+    expireInDays: "", // New field for expiration
   });
   const [loading, setLoading] = useState(false);
+  const [uploadingThumbnails, setUploadingThumbnails] = useState(false);
 
   // Handle thumbnail uploads
   const handleThumbnailUpload = async (e) => {
@@ -19,9 +21,12 @@ export default function AddExclusiveVideo({ idToken }) {
     const validFormats = ["image/jpeg", "image/jpg"]; // Restrict formats to jpg and jpeg
     const thumbnailArray = [];
 
+    setUploadingThumbnails(true);
+
     for (const file of files) {
       if (!validFormats.includes(file.type)) {
         alert(`Invalid format for file: ${file.name}. Only jpg and jpeg are allowed.`);
+        setUploadingThumbnails(false);
         return;
       }
       const base64String = await convertToBase64(file);
@@ -30,6 +35,7 @@ export default function AddExclusiveVideo({ idToken }) {
 
     if (newVideo.thumbnails.length + thumbnailArray.length > 3) {
       alert("You can upload up to 3 thumbnails only.");
+      setUploadingThumbnails(false);
       return;
     }
 
@@ -37,6 +43,7 @@ export default function AddExclusiveVideo({ idToken }) {
       ...prev,
       thumbnails: [...prev.thumbnails, ...thumbnailArray],
     }));
+    setUploadingThumbnails(false);
   };
 
   // Convert file to base64
@@ -78,6 +85,15 @@ export default function AddExclusiveVideo({ idToken }) {
   const handleAddVideo = async () => {
     setLoading(true);
     try {
+      const expireInDays = parseInt(newVideo.expireInDays, 10);
+
+      let endDate = null;
+      if (expireInDays && !isNaN(expireInDays)) {
+        const now = new Date();
+        now.setDate(now.getDate() + expireInDays);
+        endDate = now.toISOString();
+      }
+
       const payload = {
         title: newVideo.title,
         description: newVideo.description,
@@ -86,6 +102,7 @@ export default function AddExclusiveVideo({ idToken }) {
         privateVideoUrl: newVideo.privateVideoUrl,
         duration: newVideo.duration,
         thumbnails: newVideo.thumbnails, // Send only base64 strings
+        endDate, // Include calculated endDate
       };
 
       const response = await fetch(
@@ -117,6 +134,7 @@ export default function AddExclusiveVideo({ idToken }) {
         privateVideoUrl: "",
         duration: "",
         thumbnails: [],
+        expireInDays: "",
       }); // Reset form
     } catch (error) {
       console.error("Error adding exclusive video:", error);
@@ -236,6 +254,18 @@ export default function AddExclusiveVideo({ idToken }) {
                 />
               </div>
 
+              {/* Expire in (days) */}
+              <div>
+                <label className="block text-sm font-bold mb-1">Expire in (days)</label>
+                <input
+                  type="number"
+                  value={newVideo.expireInDays}
+                  onChange={(e) => setNewVideo({ ...newVideo, expireInDays: e.target.value })}
+                  className="w-full border px-2 py-1 rounded"
+                  placeholder="Enter number of days"
+                />
+              </div>
+
               {/* Thumbnail Upload */}
               <div>
                 <label className="block text-sm font-bold mb-1">Upload Thumbnails (max 3)</label>
@@ -246,6 +276,9 @@ export default function AddExclusiveVideo({ idToken }) {
                   onChange={handleThumbnailUpload}
                   className="w-full border px-2 py-1 rounded"
                 />
+                {uploadingThumbnails && (
+                  <div className="text-sm text-gray-500 mt-2">Uploading thumbnails...</div>
+                )}
                 <div className="mt-2 flex gap-2">
                   {newVideo.thumbnails.map((base64, index) => (
                     <div key={index} className="relative">
@@ -290,33 +323,7 @@ export default function AddExclusiveVideo({ idToken }) {
                   className="bg-blue-500 text-white px-4 py-2 rounded flex items-center justify-center"
                   disabled={loading}
                 >
-                  {loading ? (
-                    <span className="flex items-center">
-                      <svg
-                        className="animate-spin h-5 w-5 text-white mr-2"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        ></circle>
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8v8H4z"
-                        ></path>
-                      </svg>
-                      Loading...
-                    </span>
-                  ) : (
-                    "Add Video"
-                  )}
+                  {loading ? "Loading..." : "Add Video"}
                 </button>
               </div>
             </form>

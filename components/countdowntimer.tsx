@@ -67,7 +67,7 @@ export default function CountdownTimer({ endDate, onTimerEnd, shortForm = true }
     <div>
       {shortForm ? (
         <>
-          EXPIRING in {timeLeft.days} DAYS and {timeLeft.hours}:{timeLeft.minutes}:{timeLeft.seconds}
+          {timeLeft.days} DAYS and {timeLeft.hours}:{timeLeft.minutes}:{timeLeft.seconds}
         </>
       ) : (
         <>

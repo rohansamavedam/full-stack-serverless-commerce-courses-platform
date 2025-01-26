@@ -105,7 +105,7 @@ export default function Video() {
             <div className="w-full">
               {video.endDate && new Date(video.endDate) > new Date() && (
                 <div className="text-red-500 text-sm font-bold">
-                  <CountdownTimer endDate={video.endDate} onTimerEnd={handleTimerEnd} />
+                  <CountdownTimer endDate={video.endDate} onTimerEnd={handleTimerEnd} shortForm={false} />
                 </div>
               )}   
               <VideoBuyNow video={video} />

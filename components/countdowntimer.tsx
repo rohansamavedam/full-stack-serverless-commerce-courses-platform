@@ -61,11 +61,11 @@ export default function CountdownTimer({ endDate, onTimerEnd, shortForm = true }
     <div>
       {shortForm ? (
         <>
-          EXPIRING in {timeLeft.days} D : {timeLeft.hours} H : {timeLeft.minutes} M : {timeLeft.seconds} S
+          EXPIRING in {timeLeft.days} DAYS and {timeLeft.hours}:{timeLeft.minutes}:{timeLeft.seconds}
         </>
       ) : (
         <>
-          EXPIRING in {timeLeft.days} Days, {timeLeft.hours} Hours, {timeLeft.minutes} Minutes, {timeLeft.seconds} Seconds
+          EXPIRING in {timeLeft.days} D : {timeLeft.hours} H : {timeLeft.minutes} M : {timeLeft.seconds} S
         </>
       )}
     </div>

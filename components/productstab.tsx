@@ -4,7 +4,8 @@ import LoadingSpinner from "./loadingspinner";
 
 export default function ProductsTab({ idToken }) {
   const [products, setProducts] = useState([]);
-  const [editedProducts, setEditedProducts] = useState({});
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [editedProduct, setEditedProduct] = useState({});
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [deletingProductId, setDeletingProductId] = useState(null);
@@ -32,6 +33,10 @@ export default function ProductsTab({ idToken }) {
       const fetchedProducts = JSON.parse(data.body).products;
 
       setProducts(fetchedProducts);
+      if (fetchedProducts.length > 0) {
+        setSelectedProduct(fetchedProducts[0]);
+        setEditedProduct(fetchedProducts[0]); // Set the first product as the default
+      }
     } catch (error) {
       console.error("Error fetching products:", error);
     } finally {
@@ -40,20 +45,18 @@ export default function ProductsTab({ idToken }) {
   };
 
   // Handle product field change
-  const handleFieldChange = (id, field, value) => {
-    setEditedProducts((prev) => ({
+  const handleFieldChange = (field, value) => {
+    setEditedProduct((prev) => ({
       ...prev,
-      [id]: {
-        ...prev[id],
-        [field]: value,
-      },
+      [field]: value,
     }));
   };
 
   // Update product
-  const handleUpdateProduct = async (id) => {
+  const handleUpdateProduct = async () => {
+    if (!selectedProduct) return;
+
     setLoading(true);
-    const productUpdate = editedProducts[id];
 
     try {
       const response = await fetch(
@@ -65,21 +68,17 @@ export default function ProductsTab({ idToken }) {
             "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ id, ...productUpdate }),
+          body: JSON.stringify({ id: selectedProduct.id, ...editedProduct }),
         }
       );
-      
+
       if (!response.ok) {
         const errorResponse = await response.json();
         throw new Error(`Failed to update product: ${errorResponse.error}`);
       }
 
       alert("Product updated successfully!");
-      setEditedProducts((prev) => {
-        const newEditedProducts = { ...prev };
-        delete newEditedProducts[id];
-        return newEditedProducts;
-      });
+      setEditedProduct({});
       await fetchProducts();
     } catch (error) {
       console.error("Error updating product:", error);
@@ -90,12 +89,12 @@ export default function ProductsTab({ idToken }) {
   };
 
   // Delete product
-  const handleDeleteProduct = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this product?")) {
+  const handleDeleteProduct = async () => {
+    if (!selectedProduct || !window.confirm("Are you sure you want to delete this product?")) {
       return;
     }
 
-    setDeletingProductId(id);
+    setDeletingProductId(selectedProduct.id);
 
     try {
       const response = await fetch(
@@ -107,10 +106,10 @@ export default function ProductsTab({ idToken }) {
             "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ id }),
+          body: JSON.stringify({ id: selectedProduct.id }),
         }
       );
-      
+
       if (!response.ok) {
         const errorResponse = await response.json();
         throw new Error(`Failed to delete product: ${errorResponse.error}`);
@@ -133,43 +132,60 @@ export default function ProductsTab({ idToken }) {
   if (fetching) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoadingSpinner/>
+        <LoadingSpinner />
       </div>
     );
   }
 
+  const getFieldValue = (field) =>
+    editedProduct[field] ?? selectedProduct?.[field] ?? "";
+
   return (
-    <div className="p-8 bg-gray-50 min-h-screen">
-      {/* Add Product */}
-      <div className="mb-8 flex justify-end">
+    <div className="flex flex-col min-h-screen bg-gray-50 p-6 gap-6">
+      {/* Add Product Button */}
+      <div className="flex justify-end">
         <AddProduct idToken={idToken} />
       </div>
 
-      {/* Product List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {products.map((product) => {
-          const editedProduct = editedProducts[product.id] || {};
-          const isEdited = Object.keys(editedProduct).length > 0;
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Left Sidebar - Product List */}
+        <div className="w-full md:w-1/3 bg-white rounded-lg shadow-lg p-4">
+          <h2 className="text-xl font-bold mb-4">Products</h2>
 
-          return (
-            <div
-              key={product.id}
-              className="bg-white border rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow relative"
-            >
-              {/* Images */}
-              <div className="flex flex-col items-center mb-4">
-                <img
-                  src={product.imageUrls[0]}
-                  alt={product.name}
-                  className="w-36 h-36 object-cover rounded-lg mb-2"
-                />
-                <div className="flex gap-2">
-                  {product.imageUrls.slice(1).map((url, index) => (
+          <ul className="divide-y divide-gray-200">
+            {products.map((product) => (
+              <li
+                key={product.id}
+                onClick={() => {
+                  setSelectedProduct(product);
+                  setEditedProduct(product); // Ensure editedProduct initializes with the selected product's fields
+                }}
+                className={`p-4 cursor-pointer hover:bg-gray-100 ${
+                  selectedProduct?.id === product.id ? "bg-gray-200" : ""
+                }`}
+              >
+                <h3 className="text-sm font-bold">{product.name}</h3>
+                <p className="text-sm text-gray-600">${product.price.toFixed(2)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Right Sidebar - Product Details */}
+        <div className="w-full md:w-2/3 bg-white rounded-lg shadow-lg p-6">
+          {selectedProduct ? (
+            <>
+              <h2 className="text-xl font-bold mb-4">Product Details</h2>
+
+              {/* Product Images */}
+              <div className="mb-6">
+                <div className="flex gap-4">
+                  {selectedProduct.imageUrls.map((url, index) => (
                     <img
                       key={index}
                       src={url}
                       alt={`Thumbnail ${index + 1}`}
-                      className="w-10 h-10 object-cover rounded shadow"
+                      className="w-16 h-16 object-cover rounded-lg border"
                     />
                   ))}
                 </div>
@@ -178,77 +194,63 @@ export default function ProductsTab({ idToken }) {
               {/* Editable Fields */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-bold text-gray-600">Name</label>
+                  <label className="block text-sm font-bold">Name</label>
                   <input
                     type="text"
-                    value={editedProduct.name || product.name}
-                    onChange={(e) =>
-                      handleFieldChange(product.id, "name", e.target.value)
-                    }
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    value={getFieldValue("name")}
+                    onChange={(e) => handleFieldChange("name", e.target.value)}
+                    className="w-full border px-3 py-2 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-600">Price</label>
+                  <label className="block text-sm font-bold">Price</label>
                   <input
                     type="number"
-                    value={editedProduct.price || product.price}
-                    onChange={(e) =>
-                      handleFieldChange(product.id, "price", parseFloat(e.target.value) || 0)
-                    }
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    value={getFieldValue("price")}
+                    onChange={(e) => handleFieldChange("price", parseFloat(e.target.value))}
+                    className="w-full border px-3 py-2 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-600">Inventory</label>
+                  <label className="block text-sm font-bold">Inventory</label>
                   <input
                     type="number"
-                    value={editedProduct.inventory ?? product.inventory}
+                    value={getFieldValue("inventory")}
                     onChange={(e) =>
-                      handleFieldChange(product.id, "inventory", parseInt(e.target.value, 10) || 0)
+                      handleFieldChange("inventory", parseInt(e.target.value, 10))
                     }
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    className="w-full border px-3 py-2 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-600">Description</label>
+                  <label className="block text-sm font-bold">Description</label>
                   <textarea
-                    value={editedProduct.description || product.description}
-                    onChange={(e) =>
-                      handleFieldChange(product.id, "description", e.target.value)
-                    }
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    value={getFieldValue("description")}
+                    onChange={(e) => handleFieldChange("description", e.target.value)}
+                    className="w-full border px-3 py-2 rounded-lg"
                     rows={3}
                   ></textarea>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-600">
-                    Return & Refund Policy
-                  </label>
+                  <label className="block text-sm font-bold">Return & Refund Policy</label>
                   <textarea
-                    value={editedProduct.returnPolicy || product.returnPolicy}
-                    onChange={(e) =>
-                      handleFieldChange(product.id, "returnPolicy", e.target.value)
-                    }
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    value={getFieldValue("returnPolicy")}
+                    onChange={(e) => handleFieldChange("returnPolicy", e.target.value)}
+                    className="w-full border px-3 py-2 rounded-lg"
                     rows={2}
                   ></textarea>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-600">
-                    Shipping Info
-                  </label>
+                  <label className="block text-sm font-bold">Shipping Info</label>
                   <textarea
-                    value={editedProduct.shippingInfo || product.shippingInfo}
-                    onChange={(e) =>
-                      handleFieldChange(product.id, "shippingInfo", e.target.value)
-                    }
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg"
+                    value={getFieldValue("shippingInfo")}
+                    onChange={(e) => handleFieldChange("shippingInfo", e.target.value)}
+                    className="w-full border px-3 py-2 rounded-lg"
                     rows={2}
                   ></textarea>
                 </div>
@@ -257,30 +259,30 @@ export default function ProductsTab({ idToken }) {
               {/* Buttons */}
               <div className="flex justify-between items-center mt-6">
                 <button
-                  onClick={() => handleUpdateProduct(product.id)}
-                  className={`px-4 py-2 text-sm rounded-lg ${
-                    isEdited ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-500"
+                  onClick={handleUpdateProduct}
+                  className={`px-4 py-2 rounded-lg ${
+                    Object.keys(editedProduct).length > 0 ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-500"
                   }`}
-                  disabled={!isEdited || loading}
+                  disabled={loading || Object.keys(editedProduct).length === 0}
                 >
-                  {loading && isEdited ? "Updating..." : "Update"}
+                  {loading ? "Updating..." : "Update"}
                 </button>
 
                 <button
-                  onClick={() => handleDeleteProduct(product.id)}
-                  className={`px-4 py-2 text-sm rounded-lg ${
-                    deletingProductId === product.id
-                      ? "bg-gray-400 text-white"
-                      : "bg-red-500 text-white"
+                  onClick={handleDeleteProduct}
+                  className={`px-4 py-2 rounded-lg ${
+                    deletingProductId === selectedProduct.id ? "bg-gray-400 text-white" : "bg-red-500 text-white"
                   }`}
-                  disabled={deletingProductId === product.id}
+                  disabled={deletingProductId === selectedProduct.id}
                 >
-                  {deletingProductId === product.id ? "Deleting..." : "Delete"}
+                  {deletingProductId === selectedProduct.id ? "Deleting..." : "Delete"}
                 </button>
               </div>
-            </div>
-          );
-        })}
+            </>
+          ) : (
+            <p className="text-lg text-gray-500">Select a product to view details.</p>
+          )}
+        </div>
       </div>
     </div>
   );

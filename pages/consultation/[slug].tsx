@@ -96,7 +96,7 @@ export default function Coaching() {
               <details className="mt-2">
                 <summary className="cursor-pointer text-lg">INSTRUCTIONS</summary>
                 <p className="text-gray-600 mt-2">
-                  After completing your purchase, Shiva Kailash Shambho will reach out to you by email.
+                  Upon completing your purchase, you will receive an email from Shiva Kailash Shambho with further details and next steps.
                 </p>
               </details>
             </div>

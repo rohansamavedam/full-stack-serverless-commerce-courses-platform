@@ -44,12 +44,12 @@ export default function Coaching() {
                       AVAILABLE NOW
                     </div> */}
                     <img
-                      src={coaching.images && coaching.images[0] ? coaching.images[0] : '/placeholder.png'} // Safely access the first image
+                      src={coaching.images && coaching.images[0] ? coaching.images[0] : '/placeholder.png'} 
                       alt={coaching.title}
                       className="h-50 w-50 object-cover mb-6"
                     />
                     <h2 className="text-lg font-bold">{coaching.title}</h2>
-                    <p className="text-lg">${coaching.price}.00</p>
+                    <p className="text-lg">${coaching.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   </div>
                 </Link>
               ))}

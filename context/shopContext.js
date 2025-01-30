@@ -5,6 +5,7 @@ const ShopContext = createContext();
 export const ShopProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
+  const [coachings, setCoachings] = useState([]); // New state for coachings
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -84,6 +85,42 @@ export const ShopProvider = ({ children }) => {
     }
   };
 
+  // Fetch coachings from API Gateway
+  const fetchCoachings = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/coachings`,
+        {
+          method: "GET",
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch coachings");
+      }
+
+      const data = await response.json();
+      const fetchedCoachings = JSON.parse(data.body).coachings;
+
+      // Map API response to the expected structure for coachings
+      const formattedCoachings = fetchedCoachings.map((coaching) => ({
+        id: coaching.id,
+        title: coaching.title,
+        price: coaching.price,
+        description: coaching.description,
+        refundPolicy: coaching.refundPolicy,
+        images: coaching.imageUrls, // Store all image URLs as an array
+      }));
+
+      setCoachings(formattedCoachings);
+    } catch {
+      console.error("Error fetching coachings");
+    }
+  };
+
   // Add item to cart
   const addToCart = (product, quantity = 1) => {
     setCart((prevCart) => {
@@ -128,10 +165,11 @@ export const ShopProvider = ({ children }) => {
     setIsCartOpen((prev) => !prev);
   };
 
-  // Fetch products and videos when the provider mounts
+  // Fetch products, videos, and coachings when the provider mounts
   useEffect(() => {
     fetchProducts();
     fetchVideos();
+    fetchCoachings();
   }, []);
 
   return (
@@ -139,8 +177,10 @@ export const ShopProvider = ({ children }) => {
       value={{
         products,
         videos,
+        coachings, // Provide coachings
         fetchProducts,
         fetchVideos,
+        fetchCoachings,
         cart,
         addToCart,
         updateQuantity,

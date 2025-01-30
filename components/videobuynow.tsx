@@ -5,7 +5,6 @@ export default function VideoBuyNow({ video }) {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handleVideoCheckout = async () => {
-    console.log("here")
     if (isProcessing) return; // Prevent double processing
 
     setIsProcessing(true); // Start loading state

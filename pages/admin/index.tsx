@@ -5,7 +5,10 @@ import OrdersTab from "@/components/orderstab";
 import ArchivedOrdersTab from "@/components/archivedorders";
 import ExclusiveVideosTab from "@/components/exclusivevideostab";
 import VideoOrdersTab from "@/components/videoorderstab";
-import DonationsTab from "@/components/donationstab"; // Import the DonationsTab
+import DonationsTab from "@/components/donationstab";
+import CoachingTab from "@/components/coachingtab";
+import CoachingOrdersTab from "@/components/coachingorderstab";
+import ArchivedCoachingOrdersTab from "@/components/archivedcoachingorderstab";
 import LoadingSpinner from "@/components/loadingspinner";
 
 export default function AdminPage() {
@@ -62,7 +65,7 @@ export default function AdminPage() {
     <div className="p-6">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl font-bold">Admin dashboard</h1>
+        <h1 className="text-xl font-bold">Admin Dashboard</h1>
         <button
           onClick={handleSignOut}
           className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
@@ -74,52 +77,58 @@ export default function AdminPage() {
       {/* Navigation Tabs */}
       <div className="flex space-x-4 border-b mb-4">
         <button
-          className={`px-4 py-2 ${
-            activeTab === "orders" ? "border-b-2 border-blue-500" : ""
-          }`}
+          className={`px-4 py-2 ${activeTab === "orders" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("orders")}
         >
           Orders
         </button>
         <button
-          className={`px-4 py-2 ${
-            activeTab === "products" ? "border-b-2 border-blue-500" : ""
-          }`}
+          className={`px-4 py-2 ${activeTab === "products" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("products")}
         >
           Products
         </button>
         <button
-          className={`px-4 py-2 ${
-            activeTab === "exclusiveVideos" ? "border-b-2 border-blue-500" : ""
-          }`}
+          className={`px-4 py-2 ${activeTab === "exclusiveVideos" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("exclusiveVideos")}
         >
           Exclusive Videos
         </button>
         <button
-          className={`px-4 py-2 ${
-            activeTab === "videoOrders" ? "border-b-2 border-blue-500" : ""
-          }`}
+          className={`px-4 py-2 ${activeTab === "videoOrders" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("videoOrders")}
         >
           Video Orders
         </button>
         <button
-          className={`px-4 py-2 ${
-            activeTab === "donations" ? "border-b-2 border-blue-500" : ""
-          }`}
+          className={`px-4 py-2 ${activeTab === "donations" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("donations")}
         >
           Donations
         </button>
         <button
-          className={`px-4 py-2 ${
-            activeTab === "archived" ? "border-b-2 border-blue-500" : ""
-          }`}
+          className={`px-4 py-2 ${activeTab === "coaching" ? "border-b-2 border-blue-500" : ""}`}
+          onClick={() => setActiveTab("coaching")}
+        >
+          Coaching
+        </button>
+        <button
+          className={`px-4 py-2 ${activeTab === "coachingOrders" ? "border-b-2 border-blue-500" : ""}`}
+          onClick={() => setActiveTab("coachingOrders")}
+        >
+          Coaching Orders
+        </button>
+        <button
+          className={`px-4 py-2 ${activeTab === "archived" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("archived")}
         >
           Archived Orders
+        </button>
+        <button
+          className={`px-4 py-2 ${activeTab === "archivedCoaching" ? "border-b-2 border-blue-500" : ""}`}
+          onClick={() => setActiveTab("archivedCoaching")}
+        >
+          Archived Coaching Orders
         </button>
       </div>
 
@@ -128,8 +137,11 @@ export default function AdminPage() {
       {activeTab === "products" && <ProductsTab idToken={idToken} />}
       {activeTab === "exclusiveVideos" && <ExclusiveVideosTab idToken={idToken} />}
       {activeTab === "videoOrders" && <VideoOrdersTab idToken={idToken} />}
-      {activeTab === "donations" && <DonationsTab idToken={idToken} />} {/* Donations Tab */}
+      {activeTab === "donations" && <DonationsTab idToken={idToken} />}
+      {activeTab === "coaching" && <CoachingTab idToken={idToken} />}
+      {activeTab === "coachingOrders" && <CoachingOrdersTab idToken={idToken} />}
       {activeTab === "archived" && <ArchivedOrdersTab idToken={idToken} />}
+      {activeTab === "archivedCoaching" && <ArchivedCoachingOrdersTab idToken={idToken} />}
     </div>
   );
 }

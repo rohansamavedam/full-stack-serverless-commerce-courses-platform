@@ -16,8 +16,9 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 const orderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/order`;
 const videoOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/videoorder`;
 const donateApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/donation`;
+const coachingOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/coachingorder`; // New API endpoint for coaching orders
 
-if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl || !videoOrderApiUrl || !donateApiUrl) {
+if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl || !videoOrderApiUrl || !donateApiUrl || !coachingOrderApiUrl) {
   console.error("Missing required environment variables.");
   throw new Error("Configuration error: Missing required environment variables.");
 }
@@ -66,18 +67,19 @@ export default async function handler(req, res) {
 async function handleCheckoutSessionCompleted(event) {
   const session = event.data.object;
 
-  if (session.metadata && session.metadata.video) {
+  if (session.metadata?.video) {
     await processVideoOrder(session);
-  } else if (session.metadata && session.metadata.donate) {
+  } else if (session.metadata?.donate) {
     await processDonation(session);
-  }
-  else {
+  } else if (session.metadata?.coaching) {
+    await processCoachingOrder(session);
+  } else {
     await processProductOrder(session);
   }
 }
 
 /**
- * Process a video order
+ * Process a donation order
  * @param {object} session - Stripe session object
  */
 async function processDonation(session) {
@@ -108,7 +110,7 @@ async function processDonation(session) {
     throw new Error("Failed to create donation");
   }
 
-  console.info("Donation created successfully");
+  console.info("Donation created successfully.");
 }
 
 /**
@@ -180,4 +182,39 @@ async function processProductOrder(session) {
   }
 
   console.info("Product order created successfully.");
+}
+
+/**
+ * Process a coaching order
+ * @param {object} session - Stripe session object
+ */
+async function processCoachingOrder(session) {
+  const payload = {
+    sessionId: session.id,
+    amountSubtotal: session.amount_subtotal,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    customerDetails: session.customer_details,
+    paymentStatus: session.payment_status,
+    coaching: JSON.parse(session.metadata.coaching),
+  };
+
+  console.log("Processing coaching order:", payload);
+
+  const response = await fetch(coachingOrderApiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": process.env.SHIVA_KAILASH_API_KEY,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Coaching order creation failed: ${errorText}`);
+    throw new Error("Failed to create coaching order.");
+  }
+
+  console.info("Coaching order created successfully.");
 }

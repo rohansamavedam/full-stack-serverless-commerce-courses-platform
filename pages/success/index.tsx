@@ -48,7 +48,7 @@ export default function SuccessPage() {
           <p className="text-xl font-semibold text-gray-800 mb-2">
             Total: ${parseFloat(totalAmount).toFixed(2)} {currency.toUpperCase()}
           </p>
-          <p className="text-gray-600">We will email you the details shortly.</p>
+          <p className="text-gray-600">Please allow up to 5 minutes to receive the email containing the details.</p>
           <p className="mt-4 text-gray-600">
             For any inquiries, please email:{" "}
             <a

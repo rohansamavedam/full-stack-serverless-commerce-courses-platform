@@ -58,7 +58,7 @@ export default function Shop() {
                       className="h-50 w-50 object-cover mb-6"
                     />
                     <h2 className="text-lg font-bold">{product.name}</h2>
-                    <p className="text-lg">${product.price}.00</p>
+                    <p className="text-lg">${product.price}</p>
                     {product.inventory <= 0 && (
                       <p className="text-sm text-red-500 font-bold">Out of Stock</p>
                     )}

@@ -75,7 +75,7 @@ export default function Coaching() {
             <h1 className="text-2xl font-bold">{coaching.title}</h1>
 
             {/* Price */}
-            <p className="text-2xl font-semibold">${coaching.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            <p className="text-2xl font-semibold">${coaching.price.toLocaleString()}</p>
 
             {/* Description */}
             <div className="mt-4">

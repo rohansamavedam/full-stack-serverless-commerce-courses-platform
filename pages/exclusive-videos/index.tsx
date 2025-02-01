@@ -4,10 +4,9 @@ import { useState, useEffect } from 'react';
 import LoadingSpinner from '@/components/loadingspinner';
 import Footer from '@/components/footer';
 import KailashLayout from '@/components/kailashlayout';
-import CountdownTimer from '@/components/countdowntimer'; // Assuming your CountdownTimer component is here
+import CountdownTimer from '@/components/countdowntimer';
 import Image from 'next/image';
 
-// Function to generate slug from video title
 const generateSlug = (title) => title.toLowerCase().replace(/\s+/g, '-');
 
 export default function ExclusiveVideos() {
@@ -17,13 +16,12 @@ export default function ExclusiveVideos() {
 
   useEffect(() => {
     if (videos.length) {
-      // Filter out expired videos and sort by cost descending
       const validVideos = videos.filter((video) => {
-        if (!video.endDate) return true; // No endDate means the video is always available
-        return new Date(video.endDate) > new Date(); // Include only videos with a future endDate
+        if (!video.endDate) return true;
+        return new Date(video.endDate) > new Date();
       });
 
-      const sortedVideos = [...validVideos].sort((a, b) => b.cost - a.cost); // Sort by cost descending
+      const sortedVideos = [...validVideos].sort((a, b) => b.cost - a.cost);
       setFilteredVideos(sortedVideos);
       setIsLoading(false);
     }
@@ -36,7 +34,6 @@ export default function ExclusiveVideos() {
   return (
     <KailashLayout isOpacityEnabled={true}>
       <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 85.02px)' }}>
-        {/* Main Content */}
         <div className="flex-grow px-20 py-10">
           {isLoading ? (
             <div className="flex items-center justify-center h-64">
@@ -52,7 +49,6 @@ export default function ExclusiveVideos() {
                 <Link href={`/exclusive-videos/${generateSlug(video.title)}`} key={video.id}>
                   <div className="p-4 cursor-pointer relative">
                     <div className="relative">
-                      {/* Video Thumbnail */}
                       <Image
                         src={video.thumbnailUrls && video.thumbnailUrls[0] ? video.thumbnailUrls[0] : '/placeholder.png'}
                         alt={video.title}
@@ -62,20 +58,23 @@ export default function ExclusiveVideos() {
                         className="object-cover"
                       />
 
-                      {/* Scarcity Flag for Videos with a Future End Date */}
                       {video.endDate && new Date(video.endDate) > new Date() && (
                         <div className="absolute top-0 left-0 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-br-lg -mt-2 -ml-2">
                           <CountdownTimer endDate={video.endDate} onTimerEnd={() => handleTimerEnd(video.id)} />
                         </div>
                       )}
 
-                      {/* Overlay for Video Duration */}
                       <div className="absolute bottom-2 right-2 bg-black text-white text-xs font-semibold px-2 py-1 rounded opacity-80">
                         {video.duration}
                       </div>
                     </div>
                     <h2 className="text-lg font-bold mt-3">{video.title}</h2>
-                    <p className="text-lg">${video.cost}.00</p>
+                    <div className="flex justify-between text-lg">
+                      <span>${video.cost}.00</span>
+                      {video.videoOrderCount && video.videoOrderCount > 0 && (
+                        <span className="bg-gray-400 text-white text-[10px] font-semibold px-2 py-0 rounded-md">{video.videoOrderCount} PURCHASES</span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               ))}

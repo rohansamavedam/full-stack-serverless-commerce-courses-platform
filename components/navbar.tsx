@@ -39,6 +39,9 @@ export default function Navbar() {
 
         {/* Center: Navigation Links */}
         <div className="hidden md:flex space-x-6 ml-[-160px] font-futura-light">
+          <Link href="/about" className={isActive("/about") + "text-md"}>
+            About Us
+          </Link>
           <Link href="/shop" className={isActive("/shop") + "text-md"}>
             Shop
           </Link>
@@ -47,6 +50,9 @@ export default function Navbar() {
           </Link>
           <Link href="/exclusive-videos" className={isActive("/exclusive-videos") + "text-md"}>
             Wisdom
+          </Link>
+          <Link href="/donate" className={isActive("/donate") + "text-md"}>
+            Donate
           </Link>
         </div>
 
@@ -71,6 +77,9 @@ export default function Navbar() {
       {/* Dropdown Menu for Small Screens */}
       {isMenuOpen && (
         <div className="flex flex-col items-center py-4 md:hidden space-y-2 font-futura-light">
+          <Link href="/about" className={isActive("/about")}>
+            About Us
+          </Link>
           <Link href="/shop" className={isActive("/shop")}>
             Shop
           </Link>
@@ -79,6 +88,9 @@ export default function Navbar() {
           </Link>
           <Link href="/exclusive-videos" className={isActive("/exclusive-videos")}>
             Wisdom
+          </Link>
+          <Link href="/donate" className={isActive("/donate")}>
+            Donate
           </Link>
         </div>
       )}

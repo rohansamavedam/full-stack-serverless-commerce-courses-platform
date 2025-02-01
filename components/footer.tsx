@@ -13,17 +13,11 @@ export default function Footer() {
 
         {/* Center Section: Links */}
         <div className="flex flex-col md:flex-row gap-6 text-center md:text-right">
-          <Link href="/about" className="text-sm hover:underline transition">
-            About
-          </Link>
           <Link href="/privacy-policy" className="text-sm hover:underline transition">
             Privacy Policy
           </Link>
           <Link href="/terms-and-conditions" className="text-sm hover:underline transition">
             Terms & Conditions
-          </Link>
-          <Link href="/donate" className="text-sm hover:underline transition">
-            Donate
           </Link>
         </div>
 

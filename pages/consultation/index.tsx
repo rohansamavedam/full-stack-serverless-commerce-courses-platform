@@ -10,7 +10,7 @@ const generateSlug = (title) => title.toLowerCase().replace(/\s+/g, '-');
 
 export default function Coaching() {
   const { coachings } = useShop();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [sortedCoachings, setSortedCoachings] = useState([]);
 
   useEffect(() => {

@@ -90,7 +90,10 @@ export default function ProductsTab({ idToken }) {
 
   // Delete product
   const handleDeleteProduct = async () => {
-    if (!selectedProduct || !window.confirm("Are you sure you want to delete this product?")) {
+    if (
+      !selectedProduct ||
+      !window.confirm("Are you sure you want to delete this product?")
+    ) {
       return;
     }
 
@@ -129,6 +132,10 @@ export default function ProductsTab({ idToken }) {
     fetchProducts();
   }, []);
 
+  // Helper to safely get field values
+  const getFieldValue = (field) =>
+    editedProduct[field] ?? selectedProduct?.[field] ?? "";
+
   if (fetching) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -136,9 +143,6 @@ export default function ProductsTab({ idToken }) {
       </div>
     );
   }
-
-  const getFieldValue = (field) =>
-    editedProduct[field] ?? selectedProduct?.[field] ?? "";
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 p-6 gap-6">
@@ -158,7 +162,7 @@ export default function ProductsTab({ idToken }) {
                 key={product.id}
                 onClick={() => {
                   setSelectedProduct(product);
-                  setEditedProduct(product); // Ensure editedProduct initializes with the selected product's fields
+                  setEditedProduct(product);
                 }}
                 className={`p-4 cursor-pointer hover:bg-gray-100 ${
                   selectedProduct?.id === product.id ? "bg-gray-200" : ""
@@ -208,7 +212,9 @@ export default function ProductsTab({ idToken }) {
                   <input
                     type="number"
                     value={getFieldValue("price")}
-                    onChange={(e) => handleFieldChange("price", parseFloat(e.target.value))}
+                    onChange={(e) =>
+                      handleFieldChange("price", parseFloat(e.target.value))
+                    }
                     className="w-full border px-3 py-2 rounded-lg"
                   />
                 </div>
@@ -254,14 +260,67 @@ export default function ProductsTab({ idToken }) {
                     rows={2}
                   ></textarea>
                 </div>
+
+                {/* New Fields: salePrice, saleEndDate, embedVideos[] */}
+                <div>
+                  <label className="block text-sm font-bold">Sale Price</label>
+                  <input
+                    type="number"
+                    value={getFieldValue("salePrice")}
+                    onChange={(e) =>
+                      handleFieldChange("salePrice", parseFloat(e.target.value))
+                    }
+                    className="w-full border px-3 py-2 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold">Sale End Date</label>
+                  <input
+                    type="date"
+                    value={getFieldValue("saleEndDate")}
+                    onChange={(e) => handleFieldChange("saleEndDate", e.target.value)}
+                    className="w-full border px-3 py-2 rounded-lg"
+                  />
+                </div>
+
+                {[0, 1, 2].map((index) => (
+                  <div key={index}>
+                    <label className="block text-sm font-bold">
+                      Embed Video {index + 1}
+                    </label>
+                    <input
+                      type="text"
+                      value={
+                        (getFieldValue("embedVideos") &&
+                          getFieldValue("embedVideos")[index]) ||
+                        ""
+                      }
+                      onChange={(e) => {
+                        const currentEmbedVideos = [
+                          ...(getFieldValue("embedVideos") || []),
+                        ];
+                        currentEmbedVideos[index] = e.target.value;
+                        // Cap array at 3
+                        handleFieldChange(
+                          "embedVideos",
+                          currentEmbedVideos.slice(0, 3)
+                        );
+                      }}
+                      className="w-full border px-3 py-2 rounded-lg"
+                    />
+                  </div>
+                ))}
               </div>
 
-              {/* Buttons */}
+              {/* Action Buttons */}
               <div className="flex justify-between items-center mt-6">
                 <button
                   onClick={handleUpdateProduct}
                   className={`px-4 py-2 rounded-lg ${
-                    Object.keys(editedProduct).length > 0 ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-500"
+                    Object.keys(editedProduct).length > 0
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-300 text-gray-500"
                   }`}
                   disabled={loading || Object.keys(editedProduct).length === 0}
                 >
@@ -271,11 +330,15 @@ export default function ProductsTab({ idToken }) {
                 <button
                   onClick={handleDeleteProduct}
                   className={`px-4 py-2 rounded-lg ${
-                    deletingProductId === selectedProduct.id ? "bg-gray-400 text-white" : "bg-red-500 text-white"
+                    deletingProductId === selectedProduct.id
+                      ? "bg-gray-400 text-white"
+                      : "bg-red-500 text-white"
                   }`}
                   disabled={deletingProductId === selectedProduct.id}
                 >
-                  {deletingProductId === selectedProduct.id ? "Deleting..." : "Delete"}
+                  {deletingProductId === selectedProduct.id
+                    ? "Deleting..."
+                    : "Delete"}
                 </button>
               </div>
             </>

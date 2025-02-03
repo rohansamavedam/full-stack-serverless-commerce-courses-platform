@@ -2,63 +2,103 @@ import KailashLayout from '@/components/kailashlayout';
 import ProductBuyNow from '@/components/productbuynow';
 import { useShop } from '@/context/shopContext';
 import { useRouter } from 'next/router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BsCart3 } from "react-icons/bs";
+import Script from 'next/script';
+import CountdownTimer from '@/components/countdowntimer';
 
 export default function Item() {
   const router = useRouter();
   const slug = router.query.slug;
   const { products, addToCart } = useShop();
 
-  // Find product by name (convert name to slug to match)
-  const product = products.find(
-    (product) => product.name.toLowerCase().replace(/\s+/g, '-') === slug
+  // Find the product from context
+  const foundProduct = products.find(
+    (p) => p.name.toLowerCase().replace(/\s+/g, '-') === slug
   );
 
+  // Store the product in local state so we can update sale info
+  const [localProduct, setLocalProduct] = useState(foundProduct);
   const [quantity, setQuantity] = useState(1);
-  const [selectedImage, setSelectedImage] = useState(product?.images[0]); // Default to first image
+  const [selectedImage, setSelectedImage] = useState(localProduct?.images[0]);
 
-  if (!product) {
+  useEffect(() => {
+    // If product changes in context or slug changes, reset local state
+    if (foundProduct) {
+      setLocalProduct(foundProduct);
+      setSelectedImage(foundProduct.images[0]);
+    }
+  }, [foundProduct]);
+
+  if (!localProduct) {
     return <p>Product not found.</p>;
   }
 
+  // Determine if product is on sale
+  const onSale =
+    localProduct.salePrice != null &&
+    localProduct.saleEndDate != null &&
+    localProduct.inventory > 0 &&
+    new Date(localProduct.saleEndDate) > new Date();
+
+  // Handle countdown timer end
+  const handleTimerEnd = () => {
+    setLocalProduct((prev) => ({
+      ...prev,
+      salePrice: null,
+      saleEndDate: null,
+    }));
+  };
+
   const handleQuantityChange = (e) => {
-    const value = Math.max(1, parseInt(e.target.value) || 1); // Minimum quantity of 1
+    const value = Math.max(1, parseInt(e.target.value) || 1);
     setQuantity(value);
   };
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity); // Add quantity items to the cart
+  const handleImageClick = (image) => {
+    setSelectedImage(image);
   };
 
-  const handleImageClick = (image) => {
-    setSelectedImage(image); // Update the main image
+  // Modified to handle sale price if on sale
+  const handleAddToCart = () => {
+    // If on sale, override product price
+    const finalProduct = {
+      ...localProduct,
+      price: onSale ? localProduct.salePrice : localProduct.price,
+    };
+
+    addToCart(finalProduct, quantity);
   };
+
+  // Filter out empty video IDs
+  const validVideos = (localProduct.embedVideos || [])
+    .slice(0, 3)
+    .filter((videoId) => videoId.trim() !== "");
 
   return (
     <KailashLayout isOpacityEnabled={true}>
+      <Script src="https://www.youtube.com/iframe_api" strategy="lazyOnload" />
       <div className="px-20 py-10">
         <div className="mb-6 text-sm">
-          <span className="cursor-pointer hover:underline" onClick={() => router.push('/shop')}>
+          <span
+            className="cursor-pointer hover:underline"
+            onClick={() => router.push('/shop')}
+          >
             Shop
           </span>{' '}
-          / <span>{product.name}</span>
+          / <span>{localProduct.name}</span>
         </div>
 
-        {/* Main Content */}
         <div className="flex flex-col lg:flex-row lg:items-start gap-2 max-w-5xl mx-auto">
-          {/* Left Column - Image and Details */}
+          {/* Left Column */}
           <div className="flex flex-col w-full lg:w-2/4">
-            {/* Main Image */}
             <img
               src={selectedImage}
-              alt={product.name}
+              alt={localProduct.name}
               className="mb-4 max-w-md border border-gray-200"
             />
-
-            {/* Image Selector */}
             <div className="flex gap-4">
-              {product.images.map((image, index) => (
+              {localProduct.images.map((image, index) => (
                 <img
                   key={index}
                   src={image}
@@ -70,25 +110,31 @@ export default function Item() {
                 />
               ))}
             </div>
-
-            {/* Product Description */}
             <div className="mt-4">
-              <p>{product.description}</p>
+              <p>{localProduct.description}</p>
             </div>
           </div>
 
-          {/* Right Column - Product Details */}
+          {/* Right Column */}
           <div className="flex flex-col w-full lg:w-1/3 gap-3 lg:ml-4">
-            {/* Product Name */}
-            <h1 className="text-2xl font-bold">{product.name}</h1>
+            <h1 className="text-2xl font-bold">{localProduct.name}</h1>
 
-            {/* Price */}
-            <p className="text-2xl font-semibold">${product.price}</p>
-            {product.inventory <= 0 && (
+            {/* Sale vs. Regular Price */}
+            {onSale ? (
+              <div className="text-2xl flex items-baseline gap-2">
+                <span className="line-through text-gray-500">${localProduct.price}</span>
+                <span className="font-semibold">${localProduct.salePrice}</span>
+              </div>
+            ) : (
+              <p className="text-2xl font-semibold">${localProduct.price}</p>
+            )}
+
+            {/* Out of stock? */}
+            {localProduct.inventory <= 0 && (
               <p className="text-red-500 text-sm font-bold">Out of Stock</p>
             )}
 
-            {/* Quantity Selector */}
+            {/* Quantity */}
             <div className="flex items-center gap-4">
               <label htmlFor="quantity" className="text-gray-600">
                 Quantity:
@@ -100,42 +146,68 @@ export default function Item() {
                 onChange={handleQuantityChange}
                 className="w-16 border border-gray-300 px-2 py-1 text-center"
                 min="1"
-                disabled={product.inventory <= 0}
+                disabled={localProduct.inventory <= 0}
               />
             </div>
 
-            {/* Action Buttons */}
+            {/* Countdown Timer if on sale */}
+            {onSale && (
+              <div className="text-red-600 text-sm font-bold mt-2">
+                <CountdownTimer
+                  endDate={localProduct.saleEndDate}
+                  shortForm={false}
+                  onTimerEnd={handleTimerEnd}
+                />
+              </div>
+            )}
+
             <div className="flex items-center mt-4 gap-2">
-              {/* Add to Cart Button */}
               <button
                 onClick={handleAddToCart}
                 className={`flex items-center justify-center border border-gray-300 w-1/4 py-2 rounded hover:bg-gray-200 ${
-                  product.inventory <= 0
+                  localProduct.inventory <= 0
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     : 'bg-transparent text-gray-700'
                 }`}
-                disabled={product.inventory <= 0}
+                disabled={localProduct.inventory <= 0}
               >
                 <BsCart3 className="text-lg" />
               </button>
-
-              {/* Buy Now Button */}
-              <ProductBuyNow product={product} quantity={quantity} />
+              <ProductBuyNow product={localProduct} quantity={quantity} />
             </div>
 
             {/* Accordion */}
             <div className="mt-6">
               <details className="mb-2">
                 <summary className="cursor-pointer text-lg">RETURN & REFUND POLICY</summary>
-                <p className="text-gray-600 mt-2">{product.returnPolicy}</p>
+                <p className="text-gray-600 mt-2">{localProduct.returnPolicy}</p>
               </details>
               <details>
                 <summary className="cursor-pointer text-lg">SHIPPING INFO</summary>
-                <p className="text-gray-600 mt-2">{product.shippingInfo}</p>
+                <p className="text-gray-600 mt-2">{localProduct.shippingInfo}</p>
               </details>
             </div>
           </div>
         </div>
+
+        {/* Video Embeds Section */}
+        {validVideos.length > 0 && (
+          <div className="mt-10 max-w-5xl mx-auto">
+            <h2 className="text-2xl font-bold mb-3">Related Videos</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {validVideos.map((videoId, index) => (
+                <iframe
+                  key={index}
+                  className="w-full h-48"
+                  src={`https://www.youtube.com/embed/${videoId}`}
+                  title={`YouTube video player ${index + 1}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </KailashLayout>
   );

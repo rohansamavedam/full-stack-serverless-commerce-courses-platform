@@ -17,25 +17,35 @@ export default function ProductBuyNow({ product, quantity }) {
         return;
       }
 
+      // Determine if on sale
+      const isOnSale =
+        product.salePrice != null &&
+        product.saleEndDate != null &&
+        new Date(product.saleEndDate) > new Date();
+
+      // Use salePrice if still on sale
+      const priceToCharge = isOnSale ? product.salePrice : product.price;
+
       const itemBeingBought = {
         id: product.id,
         name: product.name,
-        price: product.price,
+        price: priceToCharge,
         quantity: quantity,
-        images: product.images
-      }
-      const cart = [itemBeingBought]
+        images: product.images,
+      };
+
+      const cart = [itemBeingBought];
 
       const response = await fetch('/api/checkout_sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cart }),
       });
-  
+
       if (!response.ok) {
         throw new Error('Failed to initiate checkout.');
       }
-  
+
       const data = await response.json();
       window.location.href = data.url; // Redirect to Stripe hosted page
     } catch {

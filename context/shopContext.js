@@ -39,6 +39,9 @@ export const ShopProvider = ({ children }) => {
         images: product.imageUrls, // Store all image URLs as an array
         returnPolicy: product.returnPolicy,
         shippingInfo: product.shippingInfo,
+        salePrice: product.salePrice,
+        saleEndDate: product.saleEndDate,
+        embedVideos: product.embedVideos
       }));
 
       setProducts(formattedProducts);

@@ -38,7 +38,7 @@ export default function Navbar() {
         </div>
 
         {/* Center: Navigation Links */}
-        <div className="hidden md:flex space-x-6 ml-[-160px] font-futura-light">
+        <div className="hidden lg:flex space-x-6 ml-[-160px] font-futura-light">
           <Link href="/about" className={isActive("/about") + "text-md"}>
             About Us
           </Link>
@@ -50,6 +50,9 @@ export default function Navbar() {
           </Link>
           <Link href="/exclusive-videos" className={isActive("/exclusive-videos") + "text-md"}>
             Wisdom
+          </Link>
+          <Link href="/events" className={isActive("/events") + "text-md"}>
+            Events
           </Link>
           <Link href="/donate" className={isActive("/donate") + "text-md"}>
             Donate
@@ -66,7 +69,7 @@ export default function Navbar() {
           </button>
           {/* Burger Menu */}
           <button
-            className="md:hidden text-gray-800"
+            className="lg:hidden text-gray-800"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             ☰
@@ -76,7 +79,7 @@ export default function Navbar() {
 
       {/* Dropdown Menu for Small Screens */}
       {isMenuOpen && (
-        <div className="flex flex-col items-center py-4 md:hidden space-y-2 font-futura-light">
+        <div className="flex flex-col items-center py-4 lg:hidden space-y-2 font-futura-light">
           <Link href="/about" className={isActive("/about")}>
             About Us
           </Link>
@@ -88,6 +91,9 @@ export default function Navbar() {
           </Link>
           <Link href="/exclusive-videos" className={isActive("/exclusive-videos")}>
             Wisdom
+          </Link>
+          <Link href="/events" className={isActive("/events")}>
+            Events
           </Link>
           <Link href="/donate" className={isActive("/donate")}>
             Donate

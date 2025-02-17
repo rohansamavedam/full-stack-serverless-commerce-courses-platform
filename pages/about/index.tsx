@@ -44,9 +44,8 @@ export default function About() {
               </div>
             </div>
 
-            {/* Row 2 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {/* Left Image (1/3) */}
+            {/* Leo */}
+            {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
               <div className="relative w-full h-64">
                 <Image
                   src="https://shivakailash-coaching-images.s3.us-east-1.amazonaws.com/uploads/leo-szied.jpg"
@@ -56,7 +55,6 @@ export default function About() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               </div>
-              {/* Right Text (2/3) */}
               <div className="md:col-span-2 flex flex-col justify-center">
                 <h1 className="text-2xl font-bold mb-4">Leo</h1>
                 <p className="text-gray-700 leading-relaxed">
@@ -66,11 +64,10 @@ export default function About() {
                   the success of FashionNova, ClickFunnels, and the Rich Dad Company.
                 </p>
               </div>
-            </div>
+            </div> */}
 
-            {/* Row 3 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {/* Left Image (1/3) */}
+            {/* Krishna */}
+            {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
               <div className="relative w-full h-64">
                 <Image
                   src="https://shivakailash-coaching-images.s3.us-east-1.amazonaws.com/uploads/rohusized.jpg"
@@ -80,7 +77,6 @@ export default function About() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               </div>
-              {/* Right Text (2/3) */}
               <div className="md:col-span-2 flex flex-col justify-center">
                 <h1 className="text-2xl font-bold mb-4">Krishna</h1>
                 <p className="text-gray-700 leading-relaxed">
@@ -90,7 +86,7 @@ export default function About() {
                   He was initiated into Shambhavi Mahamudra at the Isha Yoga Center in Coimbatore and is a devoted follower of Sadhguru.
                 </p>
               </div>
-            </div>
+            </div> */}
 
             {/* Social Links Section */}
             <div className="mt-8 p-6">

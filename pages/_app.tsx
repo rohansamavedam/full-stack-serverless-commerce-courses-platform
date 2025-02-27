@@ -9,7 +9,7 @@ import META_CONFIG from "@/utils/metaConfig";
 import { AuthProvider } from "react-oidc-context";
 import Script from "next/script";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Banner from "@/components/banner";
 import { BannerProvider } from "@/context/bannerContext";
 
@@ -23,7 +23,6 @@ const cognitoAuthConfig = {
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
-  const [isBannerVisible, setIsBannerVisible] = useState(true);
   
   useEffect(() => {
     const handleRouteChange = (url: string) => {

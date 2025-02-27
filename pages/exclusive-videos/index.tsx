@@ -6,6 +6,7 @@ import Footer from '@/components/footer';
 import KailashLayout from '@/components/kailashlayout';
 import CountdownTimer from '@/components/countdowntimer';
 import Image from 'next/image';
+import { useBanner } from '@/context/bannerContext';
 
 const generateSlug = (title) => title.toLowerCase().replace(/\s+/g, '-');
 
@@ -13,6 +14,8 @@ export default function ExclusiveVideos() {
   const { videos } = useShop();
   const [isLoading, setIsLoading] = useState(true);
   const [filteredVideos, setFilteredVideos] = useState([]);
+  const { isBannerVisible } = useBanner();
+  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   useEffect(() => {
     if (videos.length) {
@@ -33,7 +36,7 @@ export default function ExclusiveVideos() {
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 85.02px)' }}>
+      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
         <div className="flex-grow px-20 py-10">
           {isLoading ? (
             <div className="flex items-center justify-center h-64">

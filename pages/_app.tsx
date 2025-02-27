@@ -9,7 +9,9 @@ import META_CONFIG from "@/utils/metaConfig";
 import { AuthProvider } from "react-oidc-context";
 import Script from "next/script";
 import { useRouter } from "next/router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import Banner from "@/components/banner";
+import { BannerProvider } from "@/context/bannerContext";
 
 const cognitoAuthConfig = {
   authority: process.env.NEXT_PUBLIC_COGNITO_AUTHORITY,
@@ -21,6 +23,7 @@ const cognitoAuthConfig = {
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
+  const [isBannerVisible, setIsBannerVisible] = useState(true);
   
   useEffect(() => {
     const handleRouteChange = (url: string) => {
@@ -41,45 +44,47 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <AuthProvider {...cognitoAuthConfig} >
       <ShopProvider>
-        <Head>
-          <title>{META_CONFIG.title}</title>
-          <link rel="icon" href="/shivakailash.jpg" />
-          <meta name="description" content={META_CONFIG.description} />
-          <meta name="keywords" content={META_CONFIG.keywords} />
-          <meta name="author" content={META_CONFIG.author} />
-          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <BannerProvider>
+          <Head>
+            <title>{META_CONFIG.title}</title>
+            <link rel="icon" href="/shivakailash.jpg" />
+            <meta name="description" content={META_CONFIG.description} />
+            <meta name="keywords" content={META_CONFIG.keywords} />
+            <meta name="author" content={META_CONFIG.author} />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-          <meta property="og:title" content={META_CONFIG.og.title} />
-          <meta property="og:description" content={META_CONFIG.og.description} />
-          <meta property="og:image" content={META_CONFIG.og.image} />
-          <meta property="og:url" content={META_CONFIG.og.url} />
-          <meta property="og:type" content={META_CONFIG.og.type} />
+            <meta property="og:title" content={META_CONFIG.og.title} />
+            <meta property="og:description" content={META_CONFIG.og.description} />
+            <meta property="og:image" content={META_CONFIG.og.image} />
+            <meta property="og:url" content={META_CONFIG.og.url} />
+            <meta property="og:type" content={META_CONFIG.og.type} />
 
-          <meta name="twitter:card" content={META_CONFIG.twitter.card} />
-          <meta name="twitter:title" content={META_CONFIG.twitter.title} />
-          <meta name="twitter:description" content={META_CONFIG.twitter.description} />
-          <meta name="twitter:image" content={META_CONFIG.twitter.image} />
-        </Head>
+            <meta name="twitter:card" content={META_CONFIG.twitter.card} />
+            <meta name="twitter:title" content={META_CONFIG.twitter.title} />
+            <meta name="twitter:description" content={META_CONFIG.twitter.description} />
+            <meta name="twitter:image" content={META_CONFIG.twitter.image} />
+          </Head>
 
-        {/* Google Analytics Integration */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-              page_path: window.location.pathname,
-            });
-          `}
-        </Script>
-
-        <Navbar />
-        <Component {...pageProps} />
-        <ToastContainer />
+          {/* Google Analytics Integration */}
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+            strategy="afterInteractive"
+          />
+          <Script id="google-analytics" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
+                page_path: window.location.pathname,
+              });
+            `}
+          </Script>
+          <Banner/>
+          <Navbar />
+          <Component {...pageProps} />
+          <ToastContainer />
+        </BannerProvider>
       </ShopProvider>
     </AuthProvider>
   );

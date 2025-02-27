@@ -2,11 +2,14 @@ import KailashLayout from "@/components/kailashlayout";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import Footer from "@/components/footer";
+import { useBanner } from "@/context/bannerContext";
 
 export default function DonatePage() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const { isBannerVisible } = useBanner();
+  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   const handleAmountChange = (e) => {
     const value = e.target.value;
@@ -41,7 +44,7 @@ export default function DonatePage() {
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 85.02px)' }}>
+      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
         {/* Main Content */}
         <div className="flex-grow px-4 py-12">
           <div className="w-full sm:w-3/4 md:w-2/3 lg:w-1/2 xl:w-1/3 mx-auto bg-white p-6 rounded-lg shadow-lg">

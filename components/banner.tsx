@@ -19,7 +19,23 @@ const quotes = [
   "Peace is not the highest goal in life. It is the most fundamental requirement - Sg",
   "Empowered by life energy, imagination shall manifest as Reality - Sg",
   "Joy is not an achievement. It should be the natural ambience of your life - Sg",
-  "Success will come easy once you function at your full potential - Sg"
+  "Success will come easy once you function at your full potential - Sg",
+  "People who are bursting with life do not need a purpose to live. Life is a purpose unto itself - Sg",
+  "Smartness is only socially valuable. Intelligence is the way of nature - Sg",
+  "What you do is up to you, but you must do it consciously. That is what it means to be human - Sg",
+  "A spiritual process is not a divorce from life. It is an irrevocable love affair with life - Sg",
+  "Yoga is about rising to a new level of balance and competence in all aspects of life - Sg",
+  "The more you identify with your mind, the further away you are from Your Self - Sg",
+  "Fundamentally, the only thing you can give is yourself - Sg",
+  "Whatever you need will just happen if you keep your energies exuberant and focused - Sg",
+  "It is not how much you do – how you do it is what makes life beautiful - Sg",
+  "The greatest fulfillment in life is to do something which is much larger than yourself - Sg",
+  "Once you enjoy the inner pleasures of your being, external pleasures will seem rudimentary - Sg",
+  "When you become conscious of your mortality, you will live life with maximum zest - Sg",
+  "Meditation is a quality, not an act - Sg",
+  "Life is not a question of use. It is magnificent, just the way it is - Sg",
+  "In the end, who you are is what will manifest in the world - Sg",
+  "By itself, reality is simple. It is ignorance that makes it complex - Sg"
 ];
 
 export default function Banner() {
@@ -44,8 +60,8 @@ export default function Banner() {
       >
         ×
       </button>
-      {/* Add left padding so the text doesn't cover the button */}
-      <span className="text-center font-medium pr-10">
+      {/* Add right padding so the text doesn't cover the button */}
+      <span className="text-center font-medium pl-10 pr-10">
         {quote}
       </span>
     </div>

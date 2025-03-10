@@ -238,6 +238,7 @@ export default function OrdersTab({ idToken }) {
                     <h3 className="text-sm font-bold mb-2">Customer Details</h3>
                     <p>Name: {order.customer.name}</p>
                     <p>Email: {order.customer.email}</p>
+                    <p>Phone: {order.customer.phone}</p>
                     <p>
                       Address:{" "}
                       {`${order.customer.address.line1}, ${

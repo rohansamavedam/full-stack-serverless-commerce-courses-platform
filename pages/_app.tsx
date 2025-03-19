@@ -40,6 +40,8 @@ export default function App({ Component, pageProps }: AppProps) {
     };
   }, [router.events]);
 
+  const isHomePage = router.pathname === "/";
+
   return (
     <AuthProvider {...cognitoAuthConfig} >
       <ShopProvider>
@@ -79,7 +81,7 @@ export default function App({ Component, pageProps }: AppProps) {
               });
             `}
           </Script>
-          <Banner/>
+          {!isHomePage && <Banner />}
           <Navbar />
           <Component {...pageProps} />
           <ToastContainer />

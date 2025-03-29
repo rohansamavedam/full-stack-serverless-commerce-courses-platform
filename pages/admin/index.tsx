@@ -9,6 +9,7 @@ import DonationsTab from "@/components/donationstab";
 import CoachingTab from "@/components/coachingtab";
 import CoachingOrdersTab from "@/components/coachingorderstab";
 import ArchivedCoachingOrdersTab from "@/components/archivedcoachingorderstab";
+import RSVPsTab from "@/components/rsvpstab";
 import LoadingSpinner from "@/components/loadingspinner";
 
 export default function AdminPage() {
@@ -130,6 +131,13 @@ export default function AdminPage() {
         >
           Archived Coaching Orders
         </button>
+        {/* New RSVPs Tab */}
+        <button
+          className={`px-4 py-2 ${activeTab === "rsvps" ? "border-b-2 border-blue-500" : ""}`}
+          onClick={() => setActiveTab("rsvps")}
+        >
+          RSVPs
+        </button>
       </div>
 
       {/* Tab Content */}
@@ -142,6 +150,7 @@ export default function AdminPage() {
       {activeTab === "coachingOrders" && <CoachingOrdersTab idToken={idToken} />}
       {activeTab === "archived" && <ArchivedOrdersTab idToken={idToken} />}
       {activeTab === "archivedCoaching" && <ArchivedCoachingOrdersTab idToken={idToken} />}
+      {activeTab === "rsvps" && <RSVPsTab idToken={idToken} />}
     </div>
   );
 }

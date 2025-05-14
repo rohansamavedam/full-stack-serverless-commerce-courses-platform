@@ -39,10 +39,10 @@ export default function About() {
                 <h1 className="text-2xl font-bold mb-4">Shiva</h1>
                 <p className="text-gray-700 leading-relaxed">
                   Shiva Kailash Shambho is a spiritual teacher guiding seekers toward enlightenment. 
-                  His journey began at 19 with a Vipassana retreat. Compelled by this calling, he 
-                  traveled across North America and Southeast Asia, meditating in Buddhist monasteries.
+                  His journey began at 19 with a Vipassana retreat. 
+                  Compelled by this calling, he traveled across North America and Southeast Asia, meditating in Buddhist monasteries. 
                   In 2019, he was initiated into Shambhavi Mahamudra by Sadhguru, revealing the depth of Sadhguru’s mastery. 
-                  In 2023, his pilgrimage to Mount Kailash marked the pinnacle of his spiritual journey.
+                  And, his pilgrimage to Mount Kailash marked the pinnacle of his spiritual journey.
                 </p>
               </div>
             </div>

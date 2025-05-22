@@ -3,34 +3,34 @@ import CoachingBuyNow from '@/components/coachingbuynow';
 import { useShop } from '@/context/shopContext';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
-import Cal, { getCalApi } from "@calcom/embed-react";
+import { useState } from 'react';
+// import Cal, { getCalApi } from "@calcom/embed-react";
 
 // Component for "Speak with Shiva" scheduling
-function SpeakWithShiva() {
-  useEffect(() => {
-    (async function () {
-      const cal = await getCalApi({ namespace: "spiritual-consultation" });
-      cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
-    })();
-  }, []);
+// function SpeakWithShiva() {
+//   useEffect(() => {
+//     (async function () {
+//       const cal = await getCalApi({ namespace: "spiritual-consultation" });
+//       cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
+//     })();
+//   }, []);
 
-  return (
-    <KailashLayout isOpacityEnabled={true}>
-      <div
-        className="px-0 md:px-20 py-10"
-        // style={{ width: "100%", height: "100%", overflow: "scroll" }}
-      >
-        <Cal 
-          namespace="spiritual-consultation"
-          calLink="shiva-kailash-shambho/spiritual-consultation"
-          style={{ width: "100%", height: "100%", overflow: "scroll" }}
-          config={{ layout: "month_view" }}
-        />
-      </div>
-    </KailashLayout>
-  );
-}
+//   return (
+//     <KailashLayout isOpacityEnabled={true}>
+//       <div
+//         className="px-0 md:px-20 py-10"
+//         // style={{ width: "100%", height: "100%", overflow: "scroll" }}
+//       >
+//         <Cal 
+//           namespace="spiritual-consultation"
+//           calLink="shiva-kailash-shambho/spiritual-consultation"
+//           style={{ width: "100%", height: "100%", overflow: "scroll" }}
+//           config={{ layout: "month_view" }}
+//         />
+//       </div>
+//     </KailashLayout>
+//   );
+// }
 
 // Component for regular coaching session details
 function CoachingDetails({ slug, coachings }) {

@@ -136,22 +136,22 @@ export default function Coaching() {
   // Ensure that slug is defined before rendering any component.
   if (!slug) return null;
 
-  if (slug === "speak-with-shiva") {
-    return (
-      <>
-        <div className="mt-10 mb-3 text-sm px-4 md:px-20">
-          <span
-            className="cursor-pointer hover:underline"
-            onClick={() => router.push('/consultation')}
-          >
-            Coaching
-          </span>{' '}
-          / <span>Speak with Shiva</span>
-        </div>
-        <SpeakWithShiva />
-        </>
-    );
-  }
+  // if (slug === "speak-with-shiva") {
+  //   return (
+  //     <>
+  //       <div className="mt-10 mb-3 text-sm px-4 md:px-20">
+  //         <span
+  //           className="cursor-pointer hover:underline"
+  //           onClick={() => router.push('/consultation')}
+  //         >
+  //           Coaching
+  //         </span>{' '}
+  //         / <span>Speak with Shiva</span>
+  //       </div>
+  //       <SpeakWithShiva />
+  //       </>
+  //   );
+  // }
 
   return (
     <KailashLayout isOpacityEnabled={true}>

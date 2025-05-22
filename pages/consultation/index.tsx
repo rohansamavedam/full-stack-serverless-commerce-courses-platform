@@ -19,17 +19,17 @@ export default function Coaching() {
   useEffect(() => {
     if (coachings.length) {
       // Define the manual item for "Speak with Shiva"
-      const manualItem = {
-        id: "speak-with-shiva",
-        title: "Speak with Shiva",
-        price: 0,
-        images: ['https://shivakailash-coaching-images.s3.amazonaws.com/uploads/819e3a77-8885-4039-af6a-93fa67ef5811-image-1.jpg'], // Replace with your desired image path
-        description: "Schedule a spiritual consultation with Shiva Kailash Shambho.",
-        refundPolicy: "No refunds."
-      };
+      // const manualItem = {
+      //   id: "speak-with-shiva",
+      //   title: "Speak with Shiva",
+      //   price: 0,
+      //   images: ['https://shivakailash-coaching-images.s3.amazonaws.com/uploads/819e3a77-8885-4039-af6a-93fa67ef5811-image-1.jpg'], // Replace with your desired image path
+      //   description: "Schedule a spiritual consultation with Shiva Kailash Shambho.",
+      //   refundPolicy: "No refunds."
+      // };
       
       // Combine existing coachings with the manual item
-      const allCoachings = [...coachings, manualItem];
+      const allCoachings = [...coachings];
       // Sort by price descending (manual item with price 0 will appear at the end if others are more expensive)
       const sorted = allCoachings.sort((a, b) => b.price - a.price);
       setSortedCoachings(sorted);

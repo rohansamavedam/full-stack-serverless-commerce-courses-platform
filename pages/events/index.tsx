@@ -6,13 +6,6 @@ import { useBanner } from '@/context/bannerContext';
 
 const sampleEvents = [
   {
-    id: "2",
-    title: "Mato Tipila - Summer 2025",
-    image:
-      "https://shivakailash-product-images.s3.us-east-1.amazonaws.com/uploads/matotiplo-sized.jpg",
-    path: "matotipila"  
-  },
-  {
     id: "1",
     title: "Mount Kailash - Summer 2026",
     image:

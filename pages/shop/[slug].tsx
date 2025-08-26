@@ -146,18 +146,20 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
       <KailashLayout isOpacityEnabled={true}>
         <Head>
           {/* Ensure OG/Twitter still correct even if client data hasn't loaded */}
-          <title>{ssrOg.title}</title>
-          <meta name="description" content={ssrOg.description} />
-          <link rel="canonical" href={ssrOg.url} />
-          <meta property="og:type" content="product" />
-          <meta property="og:title" content={ssrOg.title} />
-          <meta property="og:description" content={ssrOg.description} />
-          <meta property="og:url" content={ssrOg.url} />
-          <meta property="og:image" content={ssrOg.image} />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content={ssrOg.title} />
-          <meta name="twitter:description" content={ssrOg.description} />
-          <meta name="twitter:image" content={ssrOg.image} />
+          <title key="title">{ssrOg.title}</title>
+          <meta name="description" content={ssrOg.description} key="description" />
+          <link rel="canonical" href={ssrOg.url} key="canonical" />
+
+          <meta property="og:type" content="product" key="og:type" />
+          <meta property="og:title" content={ssrOg.title} key="og:title" />
+          <meta property="og:description" content={ssrOg.description} key="og:description" />
+          <meta property="og:url" content={ssrOg.url} key="og:url" />
+          <meta property="og:image" content={ssrOg.image} key="og:image" />
+
+          <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
+          <meta name="twitter:title" content={ssrOg.title} key="twitter:title" />
+          <meta name="twitter:description" content={ssrOg.description} key="twitter:description" />
+          <meta name="twitter:image" content={ssrOg.image} key="twitter:image" />
         </Head>
         <p className="px-20 py-10">Product not found.</p>
       </KailashLayout>
@@ -203,18 +205,20 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
     <KailashLayout isOpacityEnabled={true}>
       {/* Server-rendered SEO (uses ssrOg so scrapers get correct image) */}
       <Head>
-        <title>{ssrOg.title}</title>
-        <meta name="description" content={ssrOg.description} />
-        <link rel="canonical" href={ssrOg.url} />
-        <meta property="og:type" content="product" />
-        <meta property="og:title" content={ssrOg.title} />
-        <meta property="og:description" content={ssrOg.description} />
-        <meta property="og:url" content={ssrOg.url} />
-        <meta property="og:image" content={ssrOg.image} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={ssrOg.title} />
-        <meta name="twitter:description" content={ssrOg.description} />
-        <meta name="twitter:image" content={ssrOg.image} />
+        <title key="title">{ssrOg.title}</title>
+        <meta name="description" content={ssrOg.description} key="description" />
+        <link rel="canonical" href={ssrOg.url} key="canonical" />
+
+        <meta property="og:type" content="product" key="og:type" />
+        <meta property="og:title" content={ssrOg.title} key="og:title" />
+        <meta property="og:description" content={ssrOg.description} key="og:description" />
+        <meta property="og:url" content={ssrOg.url} key="og:url" />
+        <meta property="og:image" content={ssrOg.image} key="og:image" />
+
+        <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
+        <meta name="twitter:title" content={ssrOg.title} key="twitter:title" />
+        <meta name="twitter:description" content={ssrOg.description} key="twitter:description" />
+        <meta name="twitter:image" content={ssrOg.image} key="twitter:image" />
       </Head>
 
       <Script src="https://www.youtube.com/iframe_api" strategy="lazyOnload" />

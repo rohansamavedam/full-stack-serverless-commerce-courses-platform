@@ -142,18 +142,20 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
     return (
       <KailashLayout isOpacityEnabled={true}>
         <Head>
-          <title>{ssrOg.title}</title>
-          <meta name="description" content={ssrOg.description} />
-          <link rel="canonical" href={ssrOg.url} />
-          <meta property="og:type" content="video.other" />
-          <meta property="og:title" content={ssrOg.title} />
-          <meta property="og:description" content={ssrOg.description} />
-          <meta property="og:url" content={ssrOg.url} />
-          <meta property="og:image" content={ssrOg.image} />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content={ssrOg.title} />
-          <meta name="twitter:description" content={ssrOg.description} />
-          <meta name="twitter:image" content={ssrOg.image} />
+          <title key="title">{ssrOg.title}</title>
+          <meta name="description" content={ssrOg.description} key="description" />
+          <link rel="canonical" href={ssrOg.url} key="canonical" />
+
+          <meta property="og:type" content="video.other" key="og:type" />
+          <meta property="og:title" content={ssrOg.title} key="og:title" />
+          <meta property="og:description" content={ssrOg.description} key="og:description" />
+          <meta property="og:url" content={ssrOg.url} key="og:url" />
+          <meta property="og:image" content={ssrOg.image} key="og:image" />
+
+          <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
+          <meta name="twitter:title" content={ssrOg.title} key="twitter:title" />
+          <meta name="twitter:description" content={ssrOg.description} key="twitter:description" />
+          <meta name="twitter:image" content={ssrOg.image} key="twitter:image" />
         </Head>
         <div className="px-20 py-10">Video not found.</div>
       </KailashLayout>
@@ -164,18 +166,20 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
     <KailashLayout isOpacityEnabled={true}>
       {/* Server-rendered SEO so scrapers pick the correct image */}
       <Head>
-        <title>{ssrOg.title}</title>
-        <meta name="description" content={ssrOg.description} />
-        <link rel="canonical" href={ssrOg.url} />
-        <meta property="og:type" content="video.other" />
-        <meta property="og:title" content={ssrOg.title} />
-        <meta property="og:description" content={ssrOg.description} />
-        <meta property="og:url" content={ssrOg.url} />
-        <meta property="og:image" content={ssrOg.image} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={ssrOg.title} />
-        <meta name="twitter:description" content={ssrOg.description} />
-        <meta name="twitter:image" content={ssrOg.image} />
+        <title key="title">{ssrOg.title}</title>
+        <meta name="description" content={ssrOg.description} key="description" />
+        <link rel="canonical" href={ssrOg.url} key="canonical" />
+
+        <meta property="og:type" content="video.other" key="og:type" />
+        <meta property="og:title" content={ssrOg.title} key="og:title" />
+        <meta property="og:description" content={ssrOg.description} key="og:description" />
+        <meta property="og:url" content={ssrOg.url} key="og:url" />
+        <meta property="og:image" content={ssrOg.image} key="og:image" />
+
+        <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
+        <meta name="twitter:title" content={ssrOg.title} key="twitter:title" />
+        <meta name="twitter:description" content={ssrOg.description} key="twitter:description" />
+        <meta name="twitter:image" content={ssrOg.image} key="twitter:image" />
       </Head>
 
       <div className="px-20 py-10">

@@ -16,19 +16,58 @@ type SSR = {
   image: string;
 };
 
+/* ---------- helpers for typed, lint-safe response parsing ---------- */
+type VideoSSR = { title?: string; description?: string; image?: string };
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null;
+
+const firstString = (...vals: unknown[]): string | undefined =>
+  vals.find((v): v is string => typeof v === 'string');
+
+async function readVideoFromResponse(res: Response): Promise<VideoSSR | null> {
+  const text = await res.text();
+
+  // Try parse outer JSON (proxy or non-proxy)
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+
+  // Non-proxy shape: { statusCode, body: "…json…" }
+  let payload: unknown = parsed;
+  if (isRecord(parsed) && typeof parsed.body === 'string') {
+    try {
+      payload = JSON.parse(parsed.body) as unknown;
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!isRecord(payload)) return null;
+
+  const title = typeof payload.title === 'string' ? payload.title : undefined;
+  const description =
+    typeof payload.description === 'string' ? payload.description : undefined;
+  const image = firstString(payload.thumbnail, payload.image, payload.imageUrl);
+
+  return { title, description, image };
+}
+/* ------------------------------------------------------------------- */
+
 export const getServerSideProps: GetServerSideProps<{ ssrOg: SSR }> = async (ctx) => {
   const { slug } = ctx.params as { slug: string };
 
   const site = 'https://shivakailash.com';
-  // Prefer server-only envs; fall back to NEXT_PUBLIC if that’s what you have today.
   const apiBase =
     process.env.SHIVA_KAILASH_API_PATH || process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH;
   const apiKey =
     process.env.SHIVA_KAILASH_API_KEY || process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY;
 
-  let title = slug
-    .replace(/-/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  // sensible defaults so we never 404 the page due to SEO API issues
+  let title = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   let description = 'Exclusive video on Shiva Kailash Shambho.';
   let image = `${site}/images/shop/default-share.jpg`;
 
@@ -40,31 +79,14 @@ export const getServerSideProps: GetServerSideProps<{ ssrOg: SSR }> = async (ctx
         headers: apiKey ? { 'x-api-key': apiKey } : undefined,
       });
 
-      // Parse both proxy and non-proxy shapes
-      const text = await res.text();
-      let data: any = null;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = null;
-      }
-      if (data && typeof data.body === 'string') {
-        try {
-          data = JSON.parse(data.body);
-        } catch {
-          // leave as is
-        }
-      }
-      // Our Lambda returns { title, description, thumbnail }
-      if (data && typeof data === 'object') {
-        if (typeof data.title === 'string') title = data.title;
-        if (typeof data.description === 'string' && data.description) {
-          description = data.description.slice(0, 160);
-        }
-        const thumb = data.thumbnail || data.image || data.imageUrl;
-        if (thumb && /^https?:\/\//i.test(thumb)) image = thumb;
+      const data = await readVideoFromResponse(res);
+      if (data) {
+        if (data.title) title = data.title;
+        if (data.description) description = data.description.slice(0, 160);
+        if (data.image && /^https?:\/\//i.test(data.image)) image = data.image;
       }
     } catch (e) {
+      // keep defaults; log for server debugging
       console.error('SSR video fetch error:', e);
     }
   } else {
@@ -88,7 +110,7 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
   const slug = router.query.slug as string | undefined;
   const { videos } = useShop();
 
-  // Find video by title (spaces -> dashes), keep your existing rule
+  // Match your existing slug rule (spaces -> dashes, keep punctuation like &)
   const video = videos.find(
     (v) => v.title.toLowerCase().replace(/\s+/g, '-') === slug
   );
@@ -116,7 +138,7 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
   };
 
   if (!video) {
-    // Still return correct server-rendered OG tags so shares look good
+    // still serve correct OG/Twitter tags via ssrOg
     return (
       <KailashLayout isOpacityEnabled={true}>
         <Head>
@@ -140,7 +162,7 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      {/* Server-rendered SEO (Discord/Slack will read these) */}
+      {/* Server-rendered SEO so scrapers pick the correct image */}
       <Head>
         <title>{ssrOg.title}</title>
         <meta name="description" content={ssrOg.description} />
@@ -171,7 +193,6 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
         <div className="flex flex-col lg:flex-row lg:items-start gap-2 max-w-5xl mx-auto">
           {/* Left Column - Thumbnails and Details */}
           <div className="flex flex-col w-full lg:w-2/4 relative">
-            {/* Main Thumbnail */}
             <div className="relative inline-block">
               <Image
                 src={selectedThumbnail || video.thumbnailUrls[0]}
@@ -181,13 +202,11 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
                 width={640}
                 height={360}
               />
-              {/* Overlay for video duration */}
               <div className="absolute bottom-6 left-2 bg-black text-white text-xs font-semibold px-2 py-1 rounded opacity-80 pointer-events-none">
                 <p>{video.duration}</p>
               </div>
             </div>
 
-            {/* Thumbnail Selector */}
             <div className="flex gap-4 mt-4">
               {video.thumbnailUrls.map((thumbnail: string, index: number) => (
                 <Image
@@ -208,8 +227,6 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
           {/* Right Column - Video Details */}
           <div className="flex flex-col w-full lg:w-1/3 gap-4 lg:ml-4">
             <h1 className="text-2xl font-bold">{video.title}</h1>
-
-            {/* Cost */}
             <p className="text-2xl font-semibold">${video.cost}.00</p>
 
             <div className="mt-4">
@@ -224,7 +241,6 @@ export default function Video({ ssrOg }: { ssrOg: SSR }) {
               <VideoBuyNow video={video} />
             </div>
 
-            {/* Accordion */}
             <div>
               <details className="mt-8">
                 <summary className="cursor-pointer text-lg">REFUND POLICY</summary>

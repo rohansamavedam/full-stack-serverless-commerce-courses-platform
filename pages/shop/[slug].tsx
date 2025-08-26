@@ -11,6 +11,51 @@ import type { GetServerSideProps } from "next";
 
 type SSR = { title: string; description: string; url: string; image: string };
 
+/* ---------- helpers for typed, lint-safe response parsing ---------- */
+type ProductSSR = { name?: string; description?: string; image?: string };
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null;
+
+const firstString = (...vals: unknown[]): string | undefined =>
+  vals.find((v): v is string => typeof v === 'string');
+
+async function readProductFromResponse(res: Response): Promise<ProductSSR | null> {
+  const text = await res.text();
+
+  // Parse outer JSON (proxy or non-proxy)
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+
+  // Non-proxy: { statusCode, body: "…json…" }
+  let payload: unknown = parsed;
+  if (isRecord(parsed) && typeof parsed.body === 'string') {
+    try {
+      payload = JSON.parse(parsed.body) as unknown;
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!isRecord(payload)) return null;
+
+  // Proxy may wrap in { product: {...} }
+  if (isRecord(payload.product)) payload = payload.product as unknown;
+
+  if (!isRecord(payload)) return null;
+
+  const name = firstString(payload.name);
+  const description = firstString(payload.description);
+  const image = firstString(payload.image, payload.imageUrl, payload.shareImageUrl);
+
+  return { name, description, image };
+}
+/* ------------------------------------------------------------------- */
+
 export const getServerSideProps: GetServerSideProps<{ ssrOg: SSR }> = async (ctx) => {
   const { slug } = ctx.params as { slug: string };
 
@@ -35,37 +80,11 @@ export const getServerSideProps: GetServerSideProps<{ ssrOg: SSR }> = async (ctx
         headers: apiKey ? { "x-api-key": apiKey } : undefined,
       });
 
-      // Read text first so we can handle non-proxy bodies cleanly
-      const text = await resp.text();
-
-      // Try to parse JSON (may be proxy or non-proxy shape)
-      let parsed: any = null;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        parsed = null;
-      }
-
-      // Non-proxy: { statusCode, body: "…json…" }
-      // Proxy: flat object or { product: {...} }
-      let payload: any = parsed;
-
-      if (parsed && typeof parsed.body === "string") {
-        try {
-          payload = JSON.parse(parsed.body);
-        } catch {
-          payload = null;
-        }
-      }
-
-      if (payload && typeof payload === "object" && payload.product) {
-        payload = payload.product;
-      }
-
-      if (payload && typeof payload === "object") {
-        name = payload.name;
-        description = payload.description;
-        image = payload.image || payload.imageUrl || payload.shareImageUrl;
+      const data = await readProductFromResponse(resp);
+      if (data) {
+        name = data.name;
+        description = data.description;
+        image = data.image;
       }
     } catch (e) {
       console.error("SSR product fetch error:", e);

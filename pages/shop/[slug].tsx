@@ -150,7 +150,7 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
           <meta name="description" content={ssrOg.description} key="description" />
           <link rel="canonical" href={ssrOg.url} key="canonical" />
 
-          <meta property="og:type" content="product" key="og:type" />
+          <meta property="og:type" content="video.other" key="og:type" />
           <meta property="og:title" content={ssrOg.title} key="og:title" />
           <meta property="og:description" content={ssrOg.description} key="og:description" />
           <meta property="og:url" content={ssrOg.url} key="og:url" />

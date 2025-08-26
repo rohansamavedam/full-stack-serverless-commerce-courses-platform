@@ -7,10 +7,104 @@ import { useState, useEffect } from 'react';
 import { BsCart3 } from "react-icons/bs";
 import Script from 'next/script';
 import CountdownTimer from '@/components/countdowntimer';
+import type { GetServerSideProps } from "next";
 
-export default function Item() {
+type SSR = { title: string; description: string; url: string; image: string };
+
+export const getServerSideProps: GetServerSideProps<{ ssrOg: SSR }> = async (ctx) => {
+  const { slug } = ctx.params as { slug: string };
+
+  const site = "https://shivakailash.com";
+
+  // Use server env first; fall back to NEXT_PUBLIC if that’s what you have today
+  const apiBase =
+    process.env.SHIVA_KAILASH_API_PATH || process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH;
+  const apiKey =
+    process.env.SHIVA_KAILASH_API_KEY || process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY;
+
+  let name: string | undefined;
+  let description: string | undefined;
+  let image: string | undefined;
+
+  if (apiBase) {
+    const endpoint = `${apiBase.replace(/\/+$/, "")}/product?slug=${encodeURIComponent(slug)}`;
+
+    try {
+      const resp = await fetch(endpoint, {
+        method: "GET",
+        headers: apiKey ? { "x-api-key": apiKey } : undefined,
+      });
+
+      // Read text first so we can handle non-proxy bodies cleanly
+      const text = await resp.text();
+
+      // Try to parse JSON (may be proxy or non-proxy shape)
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+
+      // Non-proxy: { statusCode, body: "…json…" }
+      // Proxy: flat object or { product: {...} }
+      let payload: any = parsed;
+
+      if (parsed && typeof parsed.body === "string") {
+        try {
+          payload = JSON.parse(parsed.body);
+        } catch {
+          payload = null;
+        }
+      }
+
+      if (payload && typeof payload === "object" && payload.product) {
+        payload = payload.product;
+      }
+
+      if (payload && typeof payload === "object") {
+        name = payload.name;
+        description = payload.description;
+        image = payload.image || payload.imageUrl || payload.shareImageUrl;
+      }
+    } catch (e) {
+      console.error("SSR product fetch error:", e);
+    }
+  } else {
+    console.warn("SSR: SHIVA_KAILASH_API_PATH not set");
+  }
+
+  // Build OG data. Never 404 the whole page just because the API failed.
+  const titleFromSlug = slug
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+  const title = name
+    ? `${name} - Buy Now | Shiva Kailash Shambho`
+    : `${titleFromSlug} | Shiva Kailash Shambho`;
+
+  const desc = (description || "Shop at Shiva Kailash Shambho.").slice(0, 160);
+
+  const img =
+    image && /^https?:\/\//i.test(image)
+      ? image
+      : `${site}/images/shop/default-share.jpg`;
+
+  return {
+    props: {
+      ssrOg: {
+        title,
+        description: desc,
+        url: `${site}/shop/${encodeURIComponent(slug)}`,
+        image: img,
+      },
+    },
+  };
+};
+
+export default function Item({ ssrOg }: { ssrOg: SSR }) {
   const router = useRouter();
-  const slug = router.query.slug;
+  const slug = router.query.slug as string | undefined;
   const { products, addToCart } = useShop();
 
   const foundProduct = products.find(
@@ -29,7 +123,26 @@ export default function Item() {
   }, [foundProduct]);
 
   if (!localProduct) {
-    return <p>Product not found.</p>;
+    return (
+      <KailashLayout isOpacityEnabled={true}>
+        <Head>
+          {/* Ensure OG/Twitter still correct even if client data hasn't loaded */}
+          <title>{ssrOg.title}</title>
+          <meta name="description" content={ssrOg.description} />
+          <link rel="canonical" href={ssrOg.url} />
+          <meta property="og:type" content="product" />
+          <meta property="og:title" content={ssrOg.title} />
+          <meta property="og:description" content={ssrOg.description} />
+          <meta property="og:url" content={ssrOg.url} />
+          <meta property="og:image" content={ssrOg.image} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={ssrOg.title} />
+          <meta name="twitter:description" content={ssrOg.description} />
+          <meta name="twitter:image" content={ssrOg.image} />
+        </Head>
+        <p className="px-20 py-10">Product not found.</p>
+      </KailashLayout>
+    );
   }
 
   const onSale =
@@ -40,18 +153,18 @@ export default function Item() {
 
   const handleTimerEnd = () => {
     setLocalProduct((prev) => ({
-      ...prev,
+      ...prev!,
       salePrice: null,
       saleEndDate: null,
     }));
   };
 
-  const handleQuantityChange = (e) => {
+  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Math.max(1, parseInt(e.target.value) || 1);
     setQuantity(value);
   };
 
-  const handleImageClick = (image) => {
+  const handleImageClick = (image: string) => {
     setSelectedImage(image);
   };
 
@@ -65,29 +178,24 @@ export default function Item() {
 
   const validVideos = (localProduct.embedVideos || [])
     .slice(0, 3)
-    .filter((videoId) => videoId.trim() !== "");
+    .filter((videoId: string) => videoId.trim() !== "");
 
   return (
     <KailashLayout isOpacityEnabled={true}>
+      {/* Server-rendered SEO (uses ssrOg so scrapers get correct image) */}
       <Head>
-        {/* SEO & Social Sharing Meta Tags */}
-        <title>{localProduct.name} - Buy Now | Shiva Kailash Shambho</title>
-        <meta name="title" content={`${localProduct.name} - Buy Now | Shiva Kailash Shambho`} />
-        <meta name="description" content={localProduct.description} />
-
-        {/* Open Graph / Facebook */}
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://shivakailash.com/shop/${slug}`} />
-        <meta property="og:title" content={`${localProduct.name} - Buy Now | Shiva Kailash Shambho`} />
-        <meta property="og:description" content={localProduct.description} />
-        <meta property="og:image" content={selectedImage} />
-
-        {/* Twitter */}
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content={`https://shivakailash.com/shop/${slug}`} />
-        <meta property="twitter:title" content={`${localProduct.name} - Buy Now | Shiva Kailash Shambho`} />
-        <meta property="twitter:description" content={localProduct.description} />
-        <meta property="twitter:image" content={selectedImage} />
+        <title>{ssrOg.title}</title>
+        <meta name="description" content={ssrOg.description} />
+        <link rel="canonical" href={ssrOg.url} />
+        <meta property="og:type" content="product" />
+        <meta property="og:title" content={ssrOg.title} />
+        <meta property="og:description" content={ssrOg.description} />
+        <meta property="og:url" content={ssrOg.url} />
+        <meta property="og:image" content={ssrOg.image} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={ssrOg.title} />
+        <meta name="twitter:description" content={ssrOg.description} />
+        <meta name="twitter:image" content={ssrOg.image} />
       </Head>
 
       <Script src="https://www.youtube.com/iframe_api" strategy="lazyOnload" />
@@ -108,14 +216,12 @@ export default function Item() {
               className="mb-4 max-w-md border border-gray-200"
             />
             <div className="flex gap-4">
-              {localProduct.images.map((image, index) => (
+              {localProduct.images.map((image: string, index: number) => (
                 <img
                   key={index}
                   src={image}
                   alt={`Thumbnail ${index + 1}`}
-                  className={`w-14 h-14 object-cover cursor-pointer border ${
-                    selectedImage === image ? 'border-blue-500' : 'border-gray-300'
-                  }`}
+                  className={`w-14 h-14 object-cover cursor-pointer border ${selectedImage === image ? 'border-blue-500' : 'border-gray-300'}`}
                   onClick={() => handleImageClick(image)}
                 />
               ))}
@@ -174,7 +280,7 @@ export default function Item() {
               <ProductBuyNow product={localProduct} quantity={quantity} />
             </div>
 
-            {/* Accordion (Return Policy & Shipping Info) */}
+            {/* Accordion */}
             <div className="mt-6">
               <details className="mb-2">
                 <summary className="cursor-pointer text-lg">RETURN & REFUND POLICY</summary>
@@ -193,7 +299,7 @@ export default function Item() {
           <div className="mt-10 max-w-5xl mx-auto">
             <h2 className="text-2xl font-bold mb-3">Related Videos</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {validVideos.map((videoId, index) => (
+              {validVideos.map((videoId: string, index: number) => (
                 <iframe
                   key={index}
                   className="w-full h-48"
@@ -201,7 +307,7 @@ export default function Item() {
                   title={`YouTube video player ${index + 1}`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
-                ></iframe>
+                />
               ))}
             </div>
           </div>

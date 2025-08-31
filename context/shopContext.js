@@ -6,8 +6,6 @@ export const ShopProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
   const [coachings, setCoachings] = useState([]); // New state for coachings
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
 
   // Fetch products from API Gateway
   const fetchProducts = async () => {
@@ -125,50 +123,6 @@ export const ShopProvider = ({ children }) => {
     }
   };
 
-  // Add item to cart
-  const addToCart = (product, quantity = 1) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === product.id);
-
-      if (existingItem) {
-        // Update quantity if item exists
-        return prevCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
-      } else {
-        // Add new item
-        return [...prevCart, { ...product, quantity }];
-      }
-    });
-    setIsCartOpen(true);
-  };
-
-  // Update item quantity in cart
-  const updateQuantity = (productId, quantity) => {
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity: Math.max(1, quantity) } : item
-      )
-    );
-  };
-
-  // Remove item from cart
-  const removeFromCart = (productId) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
-  };
-
-  // Clear the cart
-  const clearCart = () => {
-    setCart([]);
-  };
-
-  // Toggle cart visibility
-  const toggleCart = () => {
-    setIsCartOpen((prev) => !prev);
-  };
-
   // Fetch products, videos, and coachings when the provider mounts
   useEffect(() => {
     fetchProducts();
@@ -185,13 +139,6 @@ export const ShopProvider = ({ children }) => {
         fetchProducts,
         fetchVideos,
         fetchCoachings,
-        cart,
-        addToCart,
-        updateQuantity,
-        removeFromCart,
-        clearCart,
-        isCartOpen,
-        toggleCart,
       }}
     >
       {children}

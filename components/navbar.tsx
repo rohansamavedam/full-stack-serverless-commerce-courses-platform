@@ -1,15 +1,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
-import { useShop } from '@/context/shopContext';
-import SideCart from './sidecart';
 
 export default function Navbar() {
   const router = useRouter();
-  const { cart, toggleCart } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
 
   const isActive = (path: string) => {
     if (path === "/") {
@@ -59,14 +54,8 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Right: Cart and Burger Menu */}
+        {/* Right: Burger Menu */}
         <div className="flex items-center space-x-4 font-futura-light">
-          <button
-            className="text-sm"
-            onClick={toggleCart}
-          >
-            Cart ({totalItems})
-          </button>
           {/* Burger Menu */}
           <button
             className="lg:hidden text-gray-800"
@@ -100,9 +89,6 @@ export default function Navbar() {
           </Link>
         </div>
       )}
-
-      {/* Cart Side Tab */}
-      <SideCart />
     </header>
   );
 }

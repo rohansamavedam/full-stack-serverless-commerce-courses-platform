@@ -4,7 +4,6 @@ import ProductBuyNow from '@/components/productbuynow';
 import { useShop } from '@/context/shopContext';
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
-import { BsCart3 } from "react-icons/bs";
 import Script from 'next/script';
 import CountdownTimer from '@/components/countdowntimer';
 import type { GetServerSideProps } from "next";
@@ -124,7 +123,7 @@ export const getServerSideProps: GetServerSideProps<{ ssrOg: SSR }> = async (ctx
 export default function Item({ ssrOg }: { ssrOg: SSR }) {
   const router = useRouter();
   const slug = router.query.slug as string | undefined;
-  const { products, addToCart } = useShop();
+  const { products } = useShop();
 
   const foundProduct = products.find(
     (p) => p.name.toLowerCase().replace(/\s+/g, '-') === slug
@@ -187,14 +186,6 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
 
   const handleImageClick = (image: string) => {
     setSelectedImage(image);
-  };
-
-  const handleAddToCart = () => {
-    const finalProduct = {
-      ...localProduct,
-      price: onSale ? localProduct.salePrice : localProduct.price,
-    };
-    addToCart(finalProduct, quantity);
   };
 
   const validVideos = (localProduct.embedVideos || [])
@@ -291,15 +282,6 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
             )}
 
             <div className="flex items-center mt-4 gap-2">
-              <button
-                onClick={handleAddToCart}
-                className={`flex items-center justify-center border border-gray-300 w-1/4 py-2 rounded hover:bg-gray-200 ${
-                  localProduct.inventory <= 0 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-transparent text-gray-700'
-                }`}
-                disabled={localProduct.inventory <= 0}
-              >
-                <BsCart3 className="text-lg" />
-              </button>
               <ProductBuyNow product={localProduct} quantity={quantity} />
             </div>
 

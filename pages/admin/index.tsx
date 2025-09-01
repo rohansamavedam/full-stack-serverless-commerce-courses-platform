@@ -90,18 +90,6 @@ export default function AdminPage() {
           Products
         </button>
         <button
-          className={`px-4 py-2 ${activeTab === "exclusiveVideos" ? "border-b-2 border-blue-500" : ""}`}
-          onClick={() => setActiveTab("exclusiveVideos")}
-        >
-          Exclusive Videos
-        </button>
-        <button
-          className={`px-4 py-2 ${activeTab === "videoOrders" ? "border-b-2 border-blue-500" : ""}`}
-          onClick={() => setActiveTab("videoOrders")}
-        >
-          Video Orders
-        </button>
-        <button
           className={`px-4 py-2 ${activeTab === "donations" ? "border-b-2 border-blue-500" : ""}`}
           onClick={() => setActiveTab("donations")}
         >
@@ -137,6 +125,18 @@ export default function AdminPage() {
           onClick={() => setActiveTab("rsvps")}
         >
           RSVPs
+        </button>
+        <button
+          className={`px-4 py-2 text-red-600 ${activeTab === "exclusiveVideos" ? "border-b-2 border-blue-500" : ""}`}
+          onClick={() => setActiveTab("exclusiveVideos")}
+        >
+          Exclusive Videos
+        </button>
+        <button
+          className={`px-4 py-2 text-red-600 ${activeTab === "videoOrders" ? "border-b-2 border-blue-500" : ""}`}
+          onClick={() => setActiveTab("videoOrders")}
+        >
+          Video Orders
         </button>
       </div>
 

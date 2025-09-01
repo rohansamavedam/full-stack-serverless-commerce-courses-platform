@@ -43,9 +43,6 @@ export default function Navbar() {
           <Link href="/consultation" className={isActive("/consultation") + "text-md"}>
             Coaching
           </Link>
-          <Link href="/exclusive-videos" className={isActive("/exclusive-videos") + "text-md"}>
-            Wisdom
-          </Link>
           <Link href="/events" className={isActive("/events") + "text-md"}>
             Events
           </Link>
@@ -77,9 +74,6 @@ export default function Navbar() {
           </Link>
           <Link href="/consultation" className={isActive("/consultation")}>
             Coaching
-          </Link>
-          <Link href="/exclusive-videos" className={isActive("/exclusive-videos")}>
-            Wisdom
           </Link>
           <Link href="/events" className={isActive("/events")}>
             Events

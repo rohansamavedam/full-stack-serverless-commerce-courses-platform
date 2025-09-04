@@ -23,7 +23,7 @@ export default function Footer() {
 
         {/* Right Section: Contact */}
         <div className="text-sm flex items-center text-center md:text-right">
-          <p className="text-gray-500">Contact: </p>
+          <p className="text-gray-500">Queries: </p>
           <a
             href="mailto:shivakailash114@gmail.com"
             className="hover:underline ml-2"

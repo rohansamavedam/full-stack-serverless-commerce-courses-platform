@@ -1,10 +1,12 @@
-import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { useState } from 'react';
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useState } from "react";
+import { useSession, signIn, signOut } from "next-auth/react";
 
 export default function Navbar() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { data: session, status } = useSession();
 
   const isActive = (path: string) => {
     if (path === "/") {
@@ -12,7 +14,7 @@ export default function Navbar() {
     }
     return router.pathname.startsWith(path) ? "underline text-sm" : "text-sm";
   };
-  
+
   return (
     <header className="top-0 z-50">
       <nav className="container mx-auto flex items-center justify-between px-3 py-5">
@@ -24,35 +26,50 @@ export default function Navbar() {
             width={60}
             src="/shivakailash.jpg"
             className="rounded-md"
-            // quality={100}
           />
           <Link href="/" className={isActive("/")}>
             Shiva Kailash Shambho
           </Link>
-          {/* <span className="text-sm">Shiva Kailash Shambho</span> */}
         </div>
 
         {/* Center: Navigation Links */}
         <div className="hidden lg:flex space-x-6 ml-[-160px] font-futura-light">
-          <Link href="/about" className={isActive("/about") + "text-md"}>
+          <Link href="/about" className={isActive("/about") + " text-md"}>
             About Us
           </Link>
-          <Link href="/shop" className={isActive("/shop") + "text-md"}>
+          <Link href="/shop" className={isActive("/shop") + " text-md"}>
             Shop
           </Link>
-          <Link href="/consultation" className={isActive("/consultation") + "text-md"}>
+          <Link href="/consultation" className={isActive("/consultation") + " text-md"}>
             Coaching
           </Link>
-          <Link href="/events" className={isActive("/events") + "text-md"}>
+          <Link href="/events" className={isActive("/events") + " text-md"}>
             Events
           </Link>
-          <Link href="/donate" className={isActive("/donate") + "text-md"}>
+          <Link href="/donate" className={isActive("/donate") + " text-md"}>
             Donate
           </Link>
         </div>
 
-        {/* Right: Burger Menu */}
+        {/* Right: Auth + Burger Menu */}
         <div className="flex items-center space-x-4 font-futura-light">
+          {/* Auth Button */}
+          {status === "loading" ? null : session ? (
+            <>
+              <Link href="/userdashboard" className="text-sm">
+                My Account 
+              </Link>
+              <p>|</p>
+              <button onClick={() => signOut({ callbackUrl: "/" })} className="text-sm">
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <button onClick={() => signIn("cognito", { callbackUrl: "/userdashboard" })} className="text-sm">
+              Sign In
+            </button>
+          )}
+
           {/* Burger Menu */}
           <button
             className="lg:hidden text-gray-800"

@@ -4,10 +4,9 @@ const ShopContext = createContext();
 
 export const ShopProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
-  const [videos, setVideos] = useState([]);
-  const [coachings, setCoachings] = useState([]); // New state for coachings
+  const [coachings, setCoachings] = useState([]);
+  const [courses, setCourses] = useState([]);
 
-  // Fetch products from API Gateway
   const fetchProducts = async () => {
     try {
       const response = await fetch(
@@ -48,46 +47,6 @@ export const ShopProvider = ({ children }) => {
     }
   };
 
-  // Fetch videos from API Gateway
-  const fetchVideos = async () => {
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/videos`,
-        {
-          method: "GET",
-          headers: {
-            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch videos");
-      }
-
-      const data = await response.json();
-      const fetchedVideos = JSON.parse(data.body).videos;
-
-      // Map API response to the expected structure for videos
-      const formattedVideos = fetchedVideos.map((video) => ({
-        id: video.id,
-        title: video.title,
-        cost: video.cost,
-        description: video.description,
-        duration: video.duration,
-        refundPolicy: video.refundPolicy,
-        thumbnailUrls: video.thumbnailUrls, // Array of thumbnail URLs
-        endDate: video.endDate,
-        videoOrderCount: video.videoOrderCount,
-      }));
-
-      setVideos(formattedVideos);
-    } catch {
-      console.error("Error fetching videos");
-    }
-  };
-
-  // Fetch coachings from API Gateway
   const fetchCoachings = async () => {
     try {
       const response = await fetch(
@@ -123,22 +82,66 @@ export const ShopProvider = ({ children }) => {
     }
   };
 
+  const fetchCourses = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/courses`,
+        {
+          method: "GET",
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_KEY,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch courses");
+      }
+
+      const data = await response.json();
+      const fetchedCourses = JSON.parse(data.body).courses;
+
+      console.log("here")
+      console.log(fetchedCourses)
+
+      // Map API response to the expected structure for coachings
+      const formattedCourses = fetchedCourses.map((course) => ({
+        id: course.id,
+        coverImage: course.coverImage,
+        introVideoUrl: course.introVideoUrl,
+        productImage: course.productImage,
+        title: course.title,
+        price: course.price,
+        description: course.description,
+        titleDescription: course.titleDescription,
+        totalModules: course.totalModules,
+        totalVideos: course.totalVideos,
+        slug: course.slug,
+        modules: course.modules,
+      }));
+
+      setCourses(formattedCourses);
+    } catch {
+      console.error("Error fetching courses");
+    }
+  };
+
   // Fetch products, videos, and coachings when the provider mounts
   useEffect(() => {
     fetchProducts();
-    fetchVideos();
     fetchCoachings();
+    fetchCourses();
   }, []);
 
   return (
     <ShopContext.Provider
       value={{
         products,
-        videos,
-        coachings, // Provide coachings
+        coachings,
+        courses,
         fetchProducts,
-        fetchVideos,
         fetchCoachings,
+        fetchCourses,
       }}
     >
       {children}

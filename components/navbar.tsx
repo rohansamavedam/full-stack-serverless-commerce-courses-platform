@@ -37,17 +37,20 @@ export default function Navbar() {
           <Link href="/about" className={isActive("/about") + " text-md"}>
             About Us
           </Link>
-          <Link href="/shop" className={isActive("/shop") + " text-md"}>
-            Shop
-          </Link>
           <Link href="/consultation" className={isActive("/consultation") + " text-md"}>
             Coaching
+          </Link>
+          <Link href="/courses" className={isActive("/courses") + " text-md"}>
+            Courses
+          </Link>
+          <Link href="/donate" className={isActive("/donate") + " text-md"}>
+            Donate
           </Link>
           <Link href="/events" className={isActive("/events") + " text-md"}>
             Events
           </Link>
-          <Link href="/donate" className={isActive("/donate") + " text-md"}>
-            Donate
+          <Link href="/shop" className={isActive("/shop") + " text-md"}>
+            Shop
           </Link>
         </div>
 
@@ -86,17 +89,20 @@ export default function Navbar() {
           <Link href="/about" className={isActive("/about")}>
             About Us
           </Link>
-          <Link href="/shop" className={isActive("/shop")}>
-            Shop
-          </Link>
           <Link href="/consultation" className={isActive("/consultation")}>
             Coaching
+          </Link>
+          <Link href="/courses" className={isActive("/courses")}>
+            Courses
+          </Link>
+          <Link href="/donate" className={isActive("/donate")}>
+            Donate
           </Link>
           <Link href="/events" className={isActive("/events")}>
             Events
           </Link>
-          <Link href="/donate" className={isActive("/donate")}>
-            Donate
+          <Link href="/shop" className={isActive("/shop")}>
+            Shop
           </Link>
         </div>
       )}

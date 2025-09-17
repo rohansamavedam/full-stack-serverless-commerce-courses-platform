@@ -35,7 +35,7 @@ export default function Navbar() {
         {/* Center: Navigation Links */}
         <div className="hidden lg:flex space-x-6 ml-[-160px] font-futura-light">
           <Link href="/about" className={isActive("/about") + " text-md"}>
-            About Us
+            About
           </Link>
           <Link href="/consultation" className={isActive("/consultation") + " text-md"}>
             Coaching
@@ -87,7 +87,7 @@ export default function Navbar() {
       {isMenuOpen && (
         <div className="flex flex-col items-center py-4 lg:hidden space-y-2 font-futura-light">
           <Link href="/about" className={isActive("/about")}>
-            About Us
+            About
           </Link>
           <Link href="/consultation" className={isActive("/consultation")}>
             Coaching

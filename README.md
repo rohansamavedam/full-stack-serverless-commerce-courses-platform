@@ -40,6 +40,12 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
 
 ## Listening to stripe events
+stripe login
 stripe listen --forward-to http://localhost:3000/api/webhook
 
 Then copy the the webhook secret and replace it in .env.local file
+
+## Production checklist for courses deployment
+1. Configure new environment variables in Netlify
+2. Configure the right paths and urls in cognito
+

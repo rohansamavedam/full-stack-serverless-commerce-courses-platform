@@ -6,6 +6,7 @@ import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
 import { useBanner } from "@/context/bannerContext";
 import { useShop } from "@/context/shopContext";
+import CourseBuyNow from "@/components/coursebuynow";
 
 // ---------------- Types ----------------
 type CourseVideo = {
@@ -120,12 +121,7 @@ export default function CoursePage() {
                     {course.titleDescription}
                   </p>
                 ) : null}
-                <a
-                  href="#intro"
-                  className="mt-3 inline-flex items-center justify-center rounded-md border border-white/70 px-4 py-2 text-sm text-white hover:bg-white/10"
-                >
-                  Get the course
-                </a>
+                <CourseBuyNow course={course} />
               </div>
             </section>
 
@@ -149,7 +145,6 @@ export default function CoursePage() {
                     {course.description}
                   </div>
                 )}
-
                 <div className="mt-8 w-full max-w-3xl text-left flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-semibold mb-2">Content</h2>
@@ -197,6 +192,14 @@ export default function CoursePage() {
                       </ul>
                     </details>
                   ))}
+                </div>
+                <div className="mt-8 w-full max-w-3xl text-left flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-semibold mb-2">Note</h2>
+                    <div className="text-xs text-black/70">
+                      Complete your purchase and sign up or log in with the same email address to access your course in the dashboard.
+                    </div>
+                  </div>
                 </div>
               </div>
             </main>

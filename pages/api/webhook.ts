@@ -16,9 +16,19 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 const orderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/order`;
 const videoOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/videoorder`;
 const donateApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/donation`;
-const coachingOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/coachingorder`; // New API endpoint for coaching orders
+const coachingOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/coachingorder`;
+const courseOrderApiUrl = `${process.env.SHIVA_KAILASH_API_PATH}/courseorder`;
 
-if (!process.env.STRIPE_SECRET_KEY || !webhookSecret || !process.env.SHIVA_KAILASH_API_KEY || !orderApiUrl || !videoOrderApiUrl || !donateApiUrl || !coachingOrderApiUrl) {
+if (
+  !process.env.STRIPE_SECRET_KEY ||
+  !webhookSecret ||
+  !process.env.SHIVA_KAILASH_API_KEY ||
+  !orderApiUrl ||
+  !videoOrderApiUrl ||
+  !donateApiUrl ||
+  !coachingOrderApiUrl ||
+  !courseOrderApiUrl
+) {
   console.error("Missing required environment variables.");
   throw new Error("Configuration error: Missing required environment variables.");
 }
@@ -73,6 +83,8 @@ async function handleCheckoutSessionCompleted(event) {
     await processDonation(session);
   } else if (session.metadata?.coaching) {
     await processCoachingOrder(session);
+  } else if (session.metadata?.course) {
+    await processCourseOrder(session);
   } else {
     await processProductOrder(session);
   }
@@ -217,4 +229,39 @@ async function processCoachingOrder(session) {
   }
 
   console.info("Coaching order created successfully.");
+}
+
+/**
+ * Process a course order
+ * @param {object} session - Stripe session object
+ */
+async function processCourseOrder(session) {
+  const payload = {
+    sessionId: session.id,
+    amountSubtotal: session.amount_subtotal,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    customerDetails: session.customer_details,
+    paymentStatus: session.payment_status,
+    course: JSON.parse(session.metadata.course),
+  };
+
+  console.log("Processing course order:", payload);
+
+  const response = await fetch(courseOrderApiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": process.env.SHIVA_KAILASH_API_KEY,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Course order creation failed: ${errorText}`);
+    throw new Error("Failed to create course order.");
+  }
+
+  console.info("Course order created successfully.");
 }

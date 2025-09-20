@@ -101,9 +101,6 @@ export const ShopProvider = ({ children }) => {
       const data = await response.json();
       const fetchedCourses = JSON.parse(data.body).courses;
 
-      console.log("here")
-      console.log(fetchedCourses)
-
       // Map API response to the expected structure for coachings
       const formattedCourses = fetchedCourses.map((course) => ({
         id: course.id,

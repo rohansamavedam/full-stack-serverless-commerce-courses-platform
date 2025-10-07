@@ -50,7 +50,7 @@ export default function CoursePage() {
     [slugParam]
   );
 
-  // Make sure we treat courses as a typed array (no `any`)
+  // typed list
   const courseList: Course[] = Array.isArray(courses) ? (courses as Course[]) : [];
 
   // find course by slug
@@ -89,7 +89,7 @@ export default function CoursePage() {
           </div>
         ) : (
           <>
-            {/* Hero banner */}
+            {/* ---------- Hero banner ---------- */}
             <section className="relative w-full h-[196px] md:h-[240px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -97,10 +97,11 @@ export default function CoursePage() {
                 alt={course.title}
                 className="absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/50" />
+              {/* Gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" />
 
               {/* Breadcrumb */}
-              <div className="absolute top-4 left-5 z-20 text-xs text-white">
+              <div className="absolute top-4 left-5 z-20 text-xs text-white/90">
                 <nav className="flex items-center space-x-1">
                   <Link href="/courses" className="hover:underline">
                     Courses
@@ -112,95 +113,121 @@ export default function CoursePage() {
                 </nav>
               </div>
 
-              <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4 pt-12 md:pt-0">
+              {/* Title & CTA */}
+              <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
                 <h1 className="text-white text-2xl md:text-3xl font-semibold">
                   {course.title}
                 </h1>
+
                 {course.titleDescription ? (
-                  <p className="text-gray-200 max-w-3xl mt-2 text-sm md:text-base">
+                  <p className="text-gray-200/95 max-w-3xl mt-2 text-sm md:text-base">
                     {course.titleDescription}
                   </p>
                 ) : null}
-                <CourseBuyNow course={course} />
+
+                {/* Lifetime Access tagline */}
+                <div className="mt-2 text-[11px] md:text-xs uppercase tracking-wider text-white/80">
+                  Lifetime Access
+                </div>
+
+                {/* Primary CTA */}
+                <div className="mt-3">
+                  <CourseBuyNow course={course} />
+                </div>
               </div>
             </section>
 
-            {/* Page content */}
+            {/* ---------- Page content ---------- */}
             <main className="flex-grow px-4 md:px-10 lg:px-20 py-10 text-black">
-              <div className="max-w-4xl mx-auto flex flex-col items-center">
+              <div className="max-w-5xl mx-auto flex flex-col items-center">
+                {/* Intro video */}
                 {course.introVideoUrl && (
                   <div id="intro" className="w-full flex justify-center">
-                    <div className="relative w-full max-w-[80%] aspect-video bg-black rounded-md overflow-hidden">
+                    <div className="relative w-full max-w-[80%] aspect-video rounded-xl overflow-hidden shadow-md ring-1 ring-black/5 bg-black">
                       <video
                         src={course.introVideoUrl}
                         controls
                         className="w-full h-full"
                       />
+                      {/* Label */}
+                      <div className="absolute top-2 left-2 bg-white/90 text-gray-800 text-[11px] font-medium px-2 py-0.5 rounded">
+                        Preview this course
+                      </div>
                     </div>
                   </div>
                 )}
 
+                {/* About / Description */}
                 {course.description && (
-                  <div className="mt-6 w-full max-w-3xl text-md leading-relaxed">
-                    {course.description}
-                  </div>
+                  <section className="mt-8 w-full max-w-3xl">
+                    <h2 className="text-lg md:text-xl font-semibold mb-2">About the course</h2>
+                    <p className="text-[15px] md:text-base leading-relaxed text-gray-800">
+                      {course.description}
+                    </p>
+                  </section>
                 )}
-                <div className="mt-8 w-full max-w-3xl text-left flex items-center justify-between">
-                  <div>
-                    <h2 className="text-lg font-semibold mb-2">Content</h2>
-                    <div className="text-xs text-black/70">
-                      {(course.totalModules ?? 0)} sections • {(course.totalVideos ?? 0)} lessons
+
+                {/* Content / Modules */}
+                <section className="mt-10 w-full max-w-3xl">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-lg font-semibold mb-1">Content</h2>
+                      <div className="text-xs text-black/70">
+                        {(course.totalModules ?? 0)} sections • {(course.totalVideos ?? 0)} lessons
+                      </div>
                     </div>
+
+                    {(course.modules?.length ?? 0) > 0 && (
+                      <button
+                        onClick={() => setExpandAll((prev) => !prev)}
+                        className="text-xs text-indigo-600 hover:text-indigo-700 hover:underline transition"
+                      >
+                        {expandAll ? "Collapse all" : "Expand all"}
+                      </button>
+                    )}
                   </div>
 
-                  {(course.modules?.length ?? 0) > 0 && (
-                    <button
-                      onClick={() => setExpandAll((prev) => !prev)}
-                      className="text-xs text-blue-600 hover:underline"
-                    >
-                      {expandAll ? "Collapse all" : "Expand all"}
-                    </button>
-                  )}
-                </div>
+                  <div className="mt-5 w-full" ref={modulesRef}>
+                    {(course.modules ?? []).map((m, i) => (
+                      <details
+                        key={`${m.title}-${i}`}
+                        className="group border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden mb-3"
+                      >
+                        <summary className="cursor-pointer select-none px-4 sm:px-5 py-3 flex items-center justify-between">
+                          <span className="font-medium text-gray-900">{m.title}</span>
+                          <span className="text-xs text-black/60">
+                            {m.totalVideos} lessons
+                          </span>
+                        </summary>
 
-                <div className="mt-6 w-full max-w-3xl" ref={modulesRef}>
-                  {(course.modules ?? []).map((m, i) => (
-                    <details
-                      key={`${m.title}-${i}`}
-                      className="border border-gray-300 rounded-md bg-white"
-                    >
-                      <summary className="cursor-pointer select-none px-4 py-3 flex items-center justify-between">
-                        <span className="font-medium">{m.title}</span>
-                        <span className="text-xs text-black/60">
-                          {m.totalVideos} lessons
-                        </span>
-                      </summary>
+                        <ul className="px-4 sm:px-5 pb-3 pt-1">
+                          {m.videos.map((v) => (
+                            <li
+                              key={v.id}
+                              className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span aria-hidden>🔒</span>
+                                <span className="text-sm text-gray-800">{v.title}</span>
+                              </div>
+                              <span className="text-xs text-black/60">{v.duration}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ))}
+                  </div>
+                </section>
 
-                      <ul className="px-4 pb-3 pt-1">
-                        {m.videos.map((v) => (
-                          <li
-                            key={v.id}
-                            className="flex items-center justify-between py-2 border-b border-gray-200 last:border-b-0"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span aria-hidden>🔒</span>
-                              <span className="text-sm">{v.title}</span>
-                            </div>
-                            <span className="text-xs text-black/60">{v.duration}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ))}
-                </div>
-                <div className="mt-8 w-full max-w-3xl text-left flex items-center justify-between">
-                  <div>
-                    <h2 className="text-lg font-semibold mb-2">Note</h2>
-                    <div className="text-xs text-black/70">
+                {/* Info / Note */}
+                <section className="mt-8 w-full max-w-3xl">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <h3 className="font-medium mb-1">Before you buy</h3>
+                    <p className="leading-relaxed">
                       Complete your purchase and sign up or log in with the same email address to access your course in the dashboard.
-                    </div>
+                    </p>
                   </div>
-                </div>
+                </section>
               </div>
             </main>
 

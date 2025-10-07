@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.901.0",
     "@calcom/embed-react": "^1.5.2",
     "@stripe/stripe-js": "^5.4.0",
     "lucide-react": "^0.545.0",

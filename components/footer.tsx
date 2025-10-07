@@ -1,36 +1,44 @@
+// components/footer.tsx
 import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="text-gray-800 py-6">
-      <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
-        {/* Left Section: Branding */}
-        <div className="mb-4 md:mb-0 text-center md:text-left">
-          <h3 className="text-sm">
-            © {new Date().getFullYear()} Shiva Kailash Shambho
-          </h3>
-        </div>
+    <footer className="text-gray-600">
+      <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col items-center space-y-4 text-center">
+        
+        {/* --- Queries Section --- */}
+        <p className="text-sm text-gray-700">
+          Queries?{" "}
+          <Link
+            href="/contact"
+            className="text-gray-900 hover:underline underline-offset-2 transition"
+          >
+            Send us a message
+          </Link>
+          .
+        </p>
 
-        {/* Center Section: Links */}
-        <div className="flex flex-col md:flex-row gap-6 text-center md:text-right">
-          <Link href="/privacy-policy" className="text-sm hover:underline transition">
+        {/* --- Footer Links --- */}
+        <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+          <Link
+            href="/privacy-policy"
+            className="hover:underline underline-offset-2 transition"
+          >
             Privacy Policy
           </Link>
-          <Link href="/terms-and-conditions" className="text-sm hover:underline transition">
+          <span className="text-gray-400">•</span>
+          <Link
+            href="/terms-and-conditions"
+            className="hover:underline underline-offset-2 transition"
+          >
             Terms & Conditions
           </Link>
         </div>
 
-        {/* Right Section: Contact */}
-        <div className="text-sm flex items-center text-center md:text-right">
-          <p className="text-gray-500">Queries: </p>
-          <a
-            href="mailto:shivakailash114@gmail.com"
-            className="hover:underline ml-2"
-          >
-            shivakailash114@gmail.com
-          </a>
-        </div>
+        {/* --- Footer Copy --- */}
+        <p className="text-xs text-gray-500">
+          © {new Date().getFullYear()} Shiva Kailash Shambho. All rights reserved.
+        </p>
       </div>
     </footer>
   );

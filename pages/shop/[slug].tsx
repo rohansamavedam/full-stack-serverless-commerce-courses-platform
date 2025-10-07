@@ -192,6 +192,12 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
     .slice(0, 3)
     .filter((videoId: string) => videoId.trim() !== "");
 
+  // ✅ Detect the Rudraksha Mala by id OR name (fallback)
+  const isRudrakshaMala =
+    localProduct.id === "898d85b9-850f-4e4e-96dc-0bb6288e2d89" ||
+    (typeof localProduct.name === "string" &&
+      localProduct.name.toLowerCase().includes("rudraksha mala"));
+
   return (
     <KailashLayout isOpacityEnabled={true}>
       {/* Server-rendered SEO (uses ssrOg so scrapers get correct image) */}
@@ -253,9 +259,21 @@ export default function Item({ ssrOg }: { ssrOg: SSR }) {
               <div className="text-2xl flex items-baseline gap-2">
                 <span className="line-through text-gray-500">${localProduct.price}</span>
                 <span className="font-semibold">${localProduct.salePrice}</span>
+                {isRudrakshaMala && (
+                  <span className="ml-2 text-xs text-gray-600">
+                    + $20 flat-rate shipping applies to this item
+                  </span>
+                )}
               </div>
             ) : (
-              <p className="text-2xl font-semibold">${localProduct.price}</p>
+              <p className="text-2xl font-semibold">
+                ${localProduct.price}
+                {isRudrakshaMala && (
+                  <span className="ml-2 align-middle text-xs text-gray-600">
+                    + $20 flat-rate shipping applies to this item
+                  </span>
+                )}
+              </p>
             )}
 
             {localProduct.inventory <= 0 && (

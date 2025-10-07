@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import KailashLayout from "@/components/kailashlayout";
+import Link from "next/link";
 
 export default function SuccessPage() {
   const router = useRouter();
@@ -45,18 +46,12 @@ export default function SuccessPage() {
           <p className="text-sm text-gray-500 mb-4">
             <strong>Order ID:</strong> {sessionId}
           </p>
-          <p className="text-xl font-semibold text-gray-800 mb-2">
+          {/* <p className="text-xl font-semibold text-gray-800 mb-2">
             Total: ${parseFloat(totalAmount).toFixed(2)} {currency.toUpperCase()}
-          </p>
+          </p> */}
           <p className="text-gray-600">Please allow up to 5 minutes to receive the email containing the details.</p>
           <p className="mt-4 text-gray-600">
-            For any inquiries, please email:{" "}
-            <a
-              href="mailto:shivakailash114@gmail.com"
-              className="text-blue-500 underline"
-            >
-              shivakailash114@gmail.com
-            </a>
+            For any inquiries, please <Link href={"contact"} className="underline">Contact Us</Link>
           </p>
         </div>
         <button

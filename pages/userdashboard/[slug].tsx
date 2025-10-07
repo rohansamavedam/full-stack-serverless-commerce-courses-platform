@@ -46,7 +46,6 @@ export default function UserCourseSlug() {
   const [accessDenied, setAccessDenied] = useState(false);
 
   const [expandAll, setExpandAll] = useState(false);
-
   const [selectedModuleIdx, setSelectedModuleIdx] = useState<number | null>(null);
   const [selectedVideoIdx, setSelectedVideoIdx] = useState<number | null>(null);
 
@@ -75,7 +74,7 @@ export default function UserCourseSlug() {
   useEffect(() => {
     const run = async () => {
       if (!slug || !courseId) return;
-      if (status === "loading") return; // wait for session
+      if (status === "loading") return;
       setLoadingCourse(true);
       setAccessDenied(false);
 
@@ -261,7 +260,7 @@ export default function UserCourseSlug() {
             selectedModuleIdx={selectedModuleIdx}
             selectedVideoIdx={selectedVideoIdx}
             onPlay={playLesson}
-            expandAll={expandAll}            // <-- pass expandAll to desktop panel
+            expandAll={expandAll}
           />
         </aside>
 
@@ -282,7 +281,7 @@ export default function UserCourseSlug() {
               selectedModuleIdx={selectedModuleIdx}
               selectedVideoIdx={selectedVideoIdx}
               onPlay={playLesson}
-              expandAll={expandAll}          // <-- and to mobile panel
+              expandAll={expandAll}
             />
           </div>
         </MobileDrawer>
@@ -303,7 +302,7 @@ export default function UserCourseSlug() {
             )}
           </div>
 
-          <div className="w-full aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center shadow-sm">
+          <div className="w-full aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center shadow-sm relative z-0">
             {loadingVideo ? (
               <div className="flex items-center gap-2 text-white text-sm">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -327,19 +326,10 @@ export default function UserCourseSlug() {
 
 /* ---------- Layout primitives ---------- */
 
-function PageShell({
-  headerOffset,
-  children,
-}: {
-  headerOffset: string;
-  children: React.ReactNode;
-}) {
+function PageShell({ headerOffset, children }: { headerOffset: string; children: React.ReactNode }) {
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div
-        className="flex flex-col"  /* removed bg-neutral-50 to let KailashLayout background show */
-        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-      >
+      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
         {children}
       </div>
     </KailashLayout>
@@ -365,34 +355,27 @@ function Breadcrumb({ courseTitle }: { courseTitle?: string }) {
 }
 
 /* ---------- Modules Panel ---------- */
-
 type ModulePanelProps = {
   course: Course;
   selectedModuleIdx: number | null;
   selectedVideoIdx: number | null;
   onPlay: (mIdx: number, vIdx: number) => void;
-  expandAll: boolean;                           // <-- new
+  expandAll: boolean;
 };
 
 const ModulePanel = ({ course, selectedModuleIdx, selectedVideoIdx, onPlay, expandAll }: ModulePanelProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  // keep this panel's <details> in sync with expandAll
   useEffect(() => {
     if (!rootRef.current) return;
     const detailsEls = rootRef.current.querySelectorAll<HTMLDetailsElement>("details");
-    detailsEls.forEach((el) => {
-      el.open = expandAll;
-    });
+    detailsEls.forEach((el) => (el.open = expandAll));
   }, [expandAll]);
 
   return (
     <div ref={rootRef} className="space-y-3">
       {(course.modules ?? []).map((m, mIdx) => (
-        <details
-          key={`${m.title}-${mIdx}`}
-          className="group border border-gray-200 rounded-lg bg-white shadow-sm"
-        >
+        <details key={`${m.title}-${mIdx}`} className="group border border-gray-200 rounded-lg bg-white shadow-sm">
           <summary className="cursor-pointer select-none px-4 py-3 flex items-center justify-between">
             <span className="font-medium text-gray-900">{m.title}</span>
             <span className="flex items-center gap-2 text-xs text-gray-500">
@@ -400,24 +383,18 @@ const ModulePanel = ({ course, selectedModuleIdx, selectedVideoIdx, onPlay, expa
               <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
             </span>
           </summary>
-
           <ul className="px-4 pb-3 pt-1">
             {(m.videos ?? []).map((v, vIdx) => {
               const isActive = mIdx === selectedModuleIdx && vIdx === selectedVideoIdx;
               return (
-                <li
-                  key={`${mIdx}-${vIdx}-${v.id ?? v.title}`}
-                  className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
-                >
+                <li key={`${mIdx}-${vIdx}-${v.id ?? v.title}`} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
                   <button
                     className={`flex items-center gap-2 text-left text-sm transition ${
                       isActive ? "text-indigo-700 font-medium" : "text-gray-800 hover:underline"
                     }`}
                     onClick={() => onPlay(mIdx, vIdx)}
                   >
-                    <span aria-hidden>
-                      <Play className={`h-4 w-4 ${isActive ? "fill-indigo-700" : ""}`} />
-                    </span>
+                    <Play className={`h-4 w-4 ${isActive ? "fill-indigo-700" : ""}`} />
                     <span className="truncate">{v.title}</span>
                   </button>
                   <span className="text-xs text-gray-500">{v.duration}</span>
@@ -432,7 +409,6 @@ const ModulePanel = ({ course, selectedModuleIdx, selectedVideoIdx, onPlay, expa
 };
 
 /* ---------- Skeletons ---------- */
-
 function CourseHeaderSkeleton() {
   return (
     <div className="animate-pulse">
@@ -472,7 +448,6 @@ function PlayerSkeleton() {
 }
 
 /* ---------- Mobile Drawer ---------- */
-
 function MobileDrawer({
   open,
   onClose,
@@ -486,30 +461,35 @@ function MobileDrawer({
     <>
       {/* Overlay */}
       <div
-        className={`fixed inset-0 bg-black/30 transition-opacity lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 bg-black/30 transition-opacity lg:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        } z-40`}
         onClick={onClose}
       />
       {/* Panel */}
       <div
         className={`fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
           open ? "translate-y-0" : "translate-y-full"
-        }`}
-        style={{ maxHeight: "75vh" }}
+        } z-50`}
+        style={{ maxHeight: "75vh", WebkitOverflowScrolling: "touch" }}
         aria-hidden={!open}
       >
         <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-gray-100">
           <span className="h-1.5 w-12 bg-gray-200 rounded-full mx-auto" />
-          <button onClick={onClose} className="absolute right-4 top-3 text-sm text-gray-600 hover:text-gray-900">
+          <button
+            onClick={onClose}
+            className="absolute right-4 top-3 text-sm text-gray-600 hover:text-gray-900"
+          >
             Close
           </button>
         </div>
-        <div className="overflow-y-auto">{children}</div>
+        <div className="overflow-y-auto pb-[env(safe-area-inset-bottom)]">{children}</div>
       </div>
     </>
   );
 }
 
-/* ---------- SSR guard (unchanged) ---------- */
+/* ---------- SSR guard ---------- */
 export const getServerSideProps: GetServerSideProps = async (ctx) => {
   const session = await getServerSession(ctx.req, ctx.res, authOptions);
   if (!session?.user?.email) {

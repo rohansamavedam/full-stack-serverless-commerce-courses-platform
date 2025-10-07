@@ -1,6 +1,6 @@
 // pages/courses/index.tsx
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import LoadingSpinner from "@/components/loadingspinner";
 import Footer from "@/components/footer";
 import KailashLayout from "@/components/kailashlayout";
@@ -24,21 +24,53 @@ export default function Courses() {
   const { isBannerVisible } = useBanner();
   const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
+  // keep a ref to the timer so we can clear it
+  const emptyGraceTimer = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
-    if (courses && courses.length) {
-      // Copy then sort by price (desc); tweak if you want asc
+    // still fetching: keep spinner on
+    if (courses === undefined) {
+      setIsLoading(true);
+      return;
+    }
+
+    // if we got courses with items → show immediately
+    if (Array.isArray(courses) && courses.length > 0) {
+      if (emptyGraceTimer.current) {
+        clearTimeout(emptyGraceTimer.current);
+        emptyGraceTimer.current = null;
+      }
       const all = [...courses] as Course[];
       const sorted = all.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
       setSortedCourses(sorted);
       setIsLoading(false);
-    } else {
-      setSortedCourses([]);
-      setIsLoading(false);
+      return;
     }
+
+    // courses is an empty array: give the provider a short grace period
+    // to populate before showing "No courses available."
+    if (Array.isArray(courses) && courses.length === 0) {
+      // if a timer is already running, don't start another
+      if (!emptyGraceTimer.current) {
+        emptyGraceTimer.current = setTimeout(() => {
+          // after grace period, commit to empty state
+          setSortedCourses([]);
+          setIsLoading(false);
+          emptyGraceTimer.current = null;
+        }, 800); // ~0.8s feels snappy without flashing empty state
+      }
+    }
+
+    // cleanup on unmount or when courses changes
+    return () => {
+      if (emptyGraceTimer.current) {
+        clearTimeout(emptyGraceTimer.current);
+        emptyGraceTimer.current = null;
+      }
+    };
   }, [courses]);
 
-  const imgFor = (c: Course) =>
-    c.productImage || "/placeholder.png";
+  const imgFor = (c: Course) => c.productImage || "/placeholder.png";
 
   const hrefFor = (c: Course) =>
     c.slug ? `/courses/${c.slug}` : `/courses/${encodeURIComponent(c.title.toLowerCase().replace(/\s+/g, "-"))}`;
@@ -61,6 +93,7 @@ export default function Courses() {
               {sortedCourses.map((course) => (
                 <Link href={hrefFor(course)} key={course.id}>
                   <div className="relative p-4 cursor-pointer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={imgFor(course)}
                       alt={course.title}

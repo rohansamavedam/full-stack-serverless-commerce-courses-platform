@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 
-const { AWS_REGION_SES, SES_FROM_EMAIL, SES_TO_EMAIL } = process.env;
+const { AWS_REGION_SES, SES_FROM_EMAIL, SES_TO_EMAIL, AWS_ACCESS_KEY_ID_SES, AWS_SECRET_ACCESS_KEY_SES } = process.env;
 
 // --- tiny in-memory rate limit (best-effort in serverless) ---
 const WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -24,7 +24,13 @@ function sanitize(s: string) {
   return (s ?? "").toString().trim();
 }
 
-const ses = new SESv2Client({ region: AWS_REGION_SES });
+const ses = new SESv2Client({ 
+  region: AWS_REGION_SES,
+  credentials: {
+    accessKeyId: AWS_ACCESS_KEY_ID_SES!,
+    secretAccessKey: AWS_SECRET_ACCESS_KEY_SES!,
+  }
+});
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {

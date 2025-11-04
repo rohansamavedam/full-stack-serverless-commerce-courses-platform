@@ -262,6 +262,15 @@ export default function UserCourseSlug() {
             onPlay={playLesson}
             expandAll={expandAll}
           />
+
+          {/* Private message card */}
+          <div className="mt-4">
+            <PrivateMessageCard
+              courseId={course.id}
+              courseTitle={course.title}
+              userEmail={(session?.user?.email as string) || ""}
+            />
+          </div>
         </aside>
 
         {/* Mobile drawer */}
@@ -283,6 +292,16 @@ export default function UserCourseSlug() {
               onPlay={playLesson}
               expandAll={expandAll}
             />
+
+            {/* Private message card (compact) */}
+            <div className="mt-4">
+              <PrivateMessageCard
+                courseId={course.id}
+                courseTitle={course.title}
+                userEmail={(session?.user?.email as string) || ""}
+                compact
+              />
+            </div>
           </div>
         </MobileDrawer>
 
@@ -309,7 +328,11 @@ export default function UserCourseSlug() {
                 Loading video…
               </div>
             ) : playerUrl ? (
-              <video key={playerUrl} controls className="w-full h-full">
+              <video
+                key={playerUrl}
+                controls
+                className="w-full h-full"
+              >
                 <source src={playerUrl} />
               </video>
             ) : (
@@ -407,6 +430,140 @@ const ModulePanel = ({ course, selectedModuleIdx, selectedVideoIdx, onPlay, expa
     </div>
   );
 };
+
+/* ---------- Private Message Card ---------- */
+function PrivateMessageCard({
+  courseId,
+  courseTitle,
+  userEmail,
+  compact = false,
+}: {
+  courseId: string;
+  courseTitle: string;
+  userEmail: string;
+  compact?: boolean;
+}) {
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // one-message soft lock per user+course (client-side)
+  const storageKey = `pm_sent:${courseId}:${userEmail}`;
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && userEmail) {
+      const already = window.localStorage.getItem(storageKey);
+      if (already === "1") setSent(true);
+    }
+  }, [storageKey, userEmail]);
+
+  const canSubmit =
+    !sending &&
+    !sent &&
+    !!userEmail &&
+    message.trim().length >= 5 &&
+    message.length <= 1500;
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canSubmit) return;
+
+    setSending(true);
+    setError(null);
+    try {
+      const payload = {
+        email: userEmail,
+        message: `[SR Course PM | courseId=${courseId} | title="${courseTitle}"]\n\n${message.trim()}`,
+      };
+
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body?.ok) {
+        throw new Error(body?.error || "Failed to send message.");
+      }
+
+      setSent(true);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(storageKey, "1");
+      }
+    } catch (err) {
+      setError(err?.message || "Something went wrong. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="border border-indigo-100 rounded-lg bg-white shadow-sm">
+      <div className={`px-4 ${compact ? "pt-3" : "pt-4"} pb-4`}>
+        <h3 className="text-sm font-semibold text-gray-900">
+          Private message to Shiva Kailash Shambho
+        </h3>
+        <p className="mt-1 text-xs text-gray-600">
+          You can send <span className="font-medium">one</span> private message about this course.
+          You’ll receive a reply directly to your email in <span className="font-medium">3–5 days</span>.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-3 space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Your email</label>
+            <input
+              type="email"
+              value={userEmail}
+              readOnly
+              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 cursor-not-allowed"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Your message</label>
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              maxLength={1500}
+              rows={compact ? 3 : 4}
+              placeholder="Write your private message…"
+              disabled={sent}
+              className={`w-full rounded-md border px-3 py-2 text-sm ${
+                sent
+                  ? "bg-gray-50 border-gray-200 text-gray-400"
+                  : "border-gray-200 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200"
+              }`}
+            />
+            <div className="mt-1 text-[11px] text-gray-500">
+              {message.length}/1500
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-xs text-red-600">{error}</div>
+          )}
+
+          {sent ? (
+            <div className="text-xs text-green-700 bg-green-50 border border-green-100 rounded-md px-3 py-2">
+              Message sent! You’ll get a response at <b>{userEmail}</b> in 3–5 days. (One message limit reached.)
+            </div>
+          ) : (
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className={`inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition
+                ${canSubmit ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-gray-200 text-gray-500 cursor-not-allowed"}`}
+            >
+              {sending ? "Sending…" : "Send private message"}
+            </button>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- Skeletons ---------- */
 function CourseHeaderSkeleton() {

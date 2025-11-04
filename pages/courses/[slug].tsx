@@ -221,12 +221,10 @@ export default function CoursePage() {
 
                 {/* Info / Note */}
                 <section className="mt-8 w-full max-w-3xl">
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    <h3 className="font-medium mb-1">Before you buy</h3>
+                    <h3 className="font-medium mb-1">Note:</h3>
                     <p className="leading-relaxed">
                       Complete your purchase and sign up or log in with the same email address to access your course in the dashboard.
                     </p>
-                  </div>
                 </section>
               </div>
             </main>

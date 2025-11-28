@@ -31,7 +31,7 @@ export default function Coaching() {
       // Combine existing coachings with the manual item
       const allCoachings = [...coachings];
       // Sort by price descending (manual item with price 0 will appear at the end if others are more expensive)
-      const sorted = allCoachings.sort((a, b) => b.price - a.price);
+      const sorted = allCoachings.sort((a, b) => a.price - b.price);
       setSortedCoachings(sorted);
       setIsLoading(false);
     }

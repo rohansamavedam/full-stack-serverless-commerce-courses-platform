@@ -233,17 +233,6 @@ export default function CoursePage() {
                       ))}
                     </div>
                   </section>
-
-                  <div className="my-6 h-px bg-black/10" />
-
-                  {/* ----- Note Section ----- */}
-                  <section>
-                    <h3 className="font-medium mb-1">Note:</h3>
-                    <p className="leading-relaxed text-gray-800">
-                      Complete your purchase and sign up or log in with the same
-                      email address to access your course in the dashboard.
-                    </p>
-                  </section>
                 </div>
 
               </div>

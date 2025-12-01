@@ -16,7 +16,7 @@ const KailashLayout = ({ children, isOpacityEnabled }) => {
       </div>
       {/* Semi-Transparent Overlay */}
       {isOpacityEnabled && (
-        <div className="fixed inset-0 bg-white bg-opacity-70 -z-10"></div>
+        <div className="fixed inset-0 bg-white bg-opacity-45 -z-10"></div>
       )}
       {/* Content */}
       <div className="relative z-10">

@@ -35,7 +35,7 @@ export default async function handler(req, res) {
             courseId: course.id,
           }),
         },
-        success_url: `${req.headers.origin}/success?sessionId={CHECKOUT_SESSION_ID}&totalAmount=${course.price}&currency=${currency}`,
+        success_url: `${req.headers.origin}/course-success?sessionId={CHECKOUT_SESSION_ID}`,
         cancel_url: `${req.headers.origin}/courses`,
       });
 

@@ -1,6 +1,7 @@
 // pages/courses/[slug].tsx
 import { useRouter } from "next/router";
 import Link from "next/link";
+import Head from "next/head";
 import { useMemo, useEffect, useRef, useState } from "react";
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
@@ -8,11 +9,10 @@ import { useBanner } from "@/context/bannerContext";
 import { useShop } from "@/context/shopContext";
 import CourseBuyNow from "@/components/coursebuynow";
 
-// ---------------- Types ----------------
 type CourseVideo = {
   id: string;
   title: string;
-  duration: string; // "12:34"
+  duration: string;
 };
 
 type CourseModule = {
@@ -36,7 +36,6 @@ type Course = {
   modules?: CourseModule[];
 };
 
-// ---------------- Page ----------------
 export default function CoursePage() {
   const router = useRouter();
   const { courses } = useShop();
@@ -74,9 +73,66 @@ export default function CoursePage() {
   // Guard while router not ready
   if (!slug) return null;
 
+  // ----- SEO / OG bits (only for course id "0") -----
+  const isPrimaryCourse = course?.id === "0";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://shivakailash.com";
+
+  const og = isPrimaryCourse && course
+    ? {
+        title: course.title || "Quit porn, attain sexual mastery",
+        description:
+          course.description ||
+          course.titleDescription ||
+          "Break free from porn, master your energy, and transform your life.",
+        url: `${baseUrl}/courses/${course.slug}`,
+        image:
+          "https://shivakailash-courses-images.s3.us-east-1.amazonaws.com/shiva-sr-image.jpg",
+      }
+    : null;
+
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
+      {/* Only render these head tags when course id === "0" */}
+      {og && (
+        <Head>
+          <title key="title">{og.title}</title>
+          <meta
+            name="description"
+            content={og.description}
+            key="description"
+          />
+          <link rel="canonical" href={og.url} key="canonical" />
+
+          <meta property="og:type" content="product" key="og:type" />
+          <meta property="og:title" content={og.title} key="og:title" />
+          <meta
+            property="og:description"
+            content={og.description}
+            key="og:description"
+          />
+          <meta property="og:url" content={og.url} key="og:url" />
+          <meta property="og:image" content={og.image} key="og:image" />
+
+          <meta
+            name="twitter:card"
+            content="summary_large_image"
+            key="twitter:card"
+          />
+          <meta name="twitter:title" content={og.title} key="twitter:title" />
+          <meta
+            name="twitter:description"
+            content={og.description}
+            key="twitter:description"
+          />
+          <meta name="twitter:image" content={og.image} key="twitter:image" />
+        </Head>
+      )}
+
+      <div
+        className="flex flex-col"
+        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
+      >
         {!course ? (
           <div className="px-6 md:px-20 py-10">
             <p>Course not found.</p>
@@ -91,13 +147,11 @@ export default function CoursePage() {
           <>
             {/* ---------- Hero banner ---------- */}
             <section className="relative w-full h-[196px] md:h-[240px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={course.coverImage || "/placeholder.png"}
                 alt={course.title}
                 className="absolute inset-0 w-full h-full object-cover"
               />
-              {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" />
 
               {/* Breadcrumb */}
@@ -119,18 +173,16 @@ export default function CoursePage() {
                   {course.title}
                 </h1>
 
-                {course.titleDescription ? (
+                {course.titleDescription && (
                   <p className="text-gray-200/95 max-w-3xl mt-2 text-sm md:text-base">
                     {course.titleDescription}
                   </p>
-                ) : null}
+                )}
 
-                {/* Lifetime Access tagline */}
                 <div className="mt-2 text-[11px] md:text-xs uppercase tracking-wider text-white/80">
                   Lifetime Access
                 </div>
 
-                {/* Primary CTA */}
                 <div className="mt-3">
                   <CourseBuyNow course={course} />
                 </div>
@@ -140,16 +192,15 @@ export default function CoursePage() {
             {/* ---------- Page content ---------- */}
             <main className="flex-grow px-4 md:px-10 lg:px-20 py-10 text-black">
               <div className="max-w-5xl mx-auto flex flex-col items-center">
-                {/* Intro video */}
+                {/* ---------- Intro Video ---------- */}
                 {course.introVideoUrl && (
-                  <div id="intro" className="w-full flex justify-center">
+                  <div id="intro" className="w-full flex justify-center mb-10">
                     <div className="relative w-full max-w-[80%] aspect-video rounded-xl overflow-hidden shadow-md ring-1 ring-black/5 bg-black">
                       <video
                         src={course.introVideoUrl}
                         controls
                         className="w-full h-full"
                       />
-                      {/* Label */}
                       <div className="absolute top-2 left-2 bg-white/90 text-gray-800 text-[11px] font-medium px-2 py-0.5 rounded">
                         Preview this course
                       </div>
@@ -157,75 +208,82 @@ export default function CoursePage() {
                   </div>
                 )}
 
-                {/* About / Description */}
-                {course.description && (
-                  <section className="mt-8 w-full max-w-3xl">
-                    <h2 className="text-lg md:text-xl font-semibold mb-2">About the course</h2>
-                    <p className="text-[15px] md:text-base leading-relaxed text-gray-800">
-                      {course.description}
-                    </p>
-                  </section>
-                )}
+                <div className="w-full max-w-3xl mt-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-md p-6 sm:p-8">
+                  {/* ----- About the Course ----- */}
+                  {course.description && (
+                    <section>
+                      <h2 className="text-lg md:text-xl font-semibold mb-2">
+                        About the course
+                      </h2>
+                      <p className="text-[15px] md:text-base leading-relaxed text-gray-800">
+                        {course.description}
+                      </p>
+                    </section>
+                  )}
 
-                {/* Content / Modules */}
-                <section className="mt-10 w-full max-w-3xl">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-lg font-semibold mb-1">Content</h2>
-                      <div className="text-xs text-black/70">
-                        {(course.totalModules ?? 0)} sections • {(course.totalVideos ?? 0)} lessons
+                  <div className="my-6 h-px bg-black/10" />
+
+                  {/* ----- Content / Modules ----- */}
+                  <section>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="text-lg font-semibold mb-1">
+                          Content
+                        </h2>
+                        <div className="text-xs text-black/70">
+                          {(course.totalModules ?? 0)} sections •{" "}
+                          {(course.totalVideos ?? 0)} lessons
+                        </div>
                       </div>
+
+                      {(course.modules?.length ?? 0) > 0 && (
+                        <button
+                          onClick={() => setExpandAll((prev) => !prev)}
+                          className="text-xs text-indigo-600 hover:text-indigo-700 hover:underline transition"
+                        >
+                          {expandAll ? "Collapse all" : "Expand all"}
+                        </button>
+                      )}
                     </div>
 
-                    {(course.modules?.length ?? 0) > 0 && (
-                      <button
-                        onClick={() => setExpandAll((prev) => !prev)}
-                        className="text-xs text-indigo-600 hover:text-indigo-700 hover:underline transition"
-                      >
-                        {expandAll ? "Collapse all" : "Expand all"}
-                      </button>
-                    )}
-                  </div>
+                    <div className="mt-5 w-full" ref={modulesRef}>
+                      {(course.modules ?? []).map((m, i) => (
+                        <details
+                          key={`${m.title}-${i}`}
+                          className="group border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden mb-3"
+                        >
+                          <summary className="cursor-pointer select-none px-4 sm:px-5 py-3 flex items-center justify-between">
+                            <span className="font-medium text-gray-900">
+                              {m.title}
+                            </span>
+                            <span className="text-xs text-black/60">
+                              {m.totalVideos} lessons
+                            </span>
+                          </summary>
 
-                  <div className="mt-5 w-full" ref={modulesRef}>
-                    {(course.modules ?? []).map((m, i) => (
-                      <details
-                        key={`${m.title}-${i}`}
-                        className="group border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden mb-3"
-                      >
-                        <summary className="cursor-pointer select-none px-4 sm:px-5 py-3 flex items-center justify-between">
-                          <span className="font-medium text-gray-900">{m.title}</span>
-                          <span className="text-xs text-black/60">
-                            {m.totalVideos} lessons
-                          </span>
-                        </summary>
-
-                        <ul className="px-4 sm:px-5 pb-3 pt-1">
-                          {m.videos.map((v) => (
-                            <li
-                              key={v.id}
-                              className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span aria-hidden>🔒</span>
-                                <span className="text-sm text-gray-800">{v.title}</span>
-                              </div>
-                              <span className="text-xs text-black/60">{v.duration}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Info / Note */}
-                <section className="mt-8 w-full max-w-3xl">
-                    <h3 className="font-medium mb-1">Note:</h3>
-                    <p className="leading-relaxed">
-                      Complete your purchase and sign up or log in with the same email address to access your course in the dashboard.
-                    </p>
-                </section>
+                          <ul className="px-4 sm:px-5 pb-3 pt-1">
+                            {m.videos.map((v) => (
+                              <li
+                                key={v.id}
+                                className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span aria-hidden>🔒</span>
+                                  <span className="text-sm text-gray-800">
+                                    {v.title}
+                                  </span>
+                                </div>
+                                <span className="text-xs text-black/60">
+                                  {v.duration}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      ))}
+                    </div>
+                  </section>
+                </div>
               </div>
             </main>
 

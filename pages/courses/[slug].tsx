@@ -130,34 +130,18 @@ export default function CoursePage({ ssrOg }: Props) {
       {og && (
         <Head>
           <title key="title">{og.title}</title>
-          <meta
-            name="description"
-            content={og.description}
-            key="description"
-          />
+          <meta name="description" content={og.description} key="description" />
           <link rel="canonical" href={og.url} key="canonical" />
 
           <meta property="og:type" content="product" key="og:type" />
           <meta property="og:title" content={og.title} key="og:title" />
-          <meta
-            property="og:description"
-            content={og.description}
-            key="og:description"
-          />
+          <meta property="og:description" content={og.description} key="og:description" />
           <meta property="og:url" content={og.url} key="og:url" />
           <meta property="og:image" content={og.image} key="og:image" />
 
-          <meta
-            name="twitter:card"
-            content="summary_large_image"
-            key="twitter:card"
-          />
+          <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
           <meta name="twitter:title" content={og.title} key="twitter:title" />
-          <meta
-            name="twitter:description"
-            content={og.description}
-            key="twitter:description"
-          />
+          <meta name="twitter:description" content={og.description} key="twitter:description" />
           <meta name="twitter:image" content={og.image} key="twitter:image" />
         </Head>
       )}

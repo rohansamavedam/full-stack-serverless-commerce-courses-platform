@@ -613,7 +613,7 @@ function PrivateMessageCard({
           },
         });
 
-        // if API chooses to signal via 409
+        // If API ever chooses to signal via 409
         if (res.status === 409) {
           setHasSent(true);
           setInitialLoading(false);
@@ -630,8 +630,11 @@ function PrivateMessageCard({
         }
 
         const data = (await res.json().catch(() => ({})));
-        // Consider several shapes for "already has message"
+
+        // Our Lambda returns { sent: true/false, ... }.
+        // Also be tolerant to possible future shapes.
         const has =
+          data?.sent === true || // <-- IMPORTANT: check Lambda's `sent` flag
           data?.hasMessage === true ||
           data?.alreadySent === true ||
           (data?.item && Object.keys(data.item).length > 0) ||

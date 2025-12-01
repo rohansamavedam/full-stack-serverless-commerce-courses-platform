@@ -94,7 +94,7 @@ export default function Courses() {
           ) : sortedCourses.length === 0 ? (
             <div className="flex items-center justify-center h-64">
               <p className="text-lg text-gray-500">
-                No courses available.
+                <LoadingSpinner />
               </p>
             </div>
           ) : (

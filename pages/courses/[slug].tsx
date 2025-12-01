@@ -8,6 +8,7 @@ import Footer from "@/components/footer";
 import { useBanner } from "@/context/bannerContext";
 import { useShop } from "@/context/shopContext";
 import CourseBuyNow from "@/components/coursebuynow";
+import type { GetServerSideProps } from "next";
 
 type CourseVideo = {
   id: string;
@@ -36,13 +37,24 @@ type Course = {
   modules?: CourseModule[];
 };
 
-export default function CoursePage() {
+type OgMeta = {
+  title: string;
+  description: string;
+  url: string;
+  image: string;
+};
+
+type Props = {
+  ssrOg: OgMeta | null;
+};
+
+export default function CoursePage({ ssrOg }: Props) {
   const router = useRouter();
   const { courses } = useShop();
   const { isBannerVisible } = useBanner();
   const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
-  // slug from route
+  // slug from route (client side)
   const slugParam = router.query.slug;
   const slug = useMemo(
     () => (Array.isArray(slugParam) ? slugParam[0] : slugParam),
@@ -50,9 +62,11 @@ export default function CoursePage() {
   );
 
   // typed list
-  const courseList: Course[] = Array.isArray(courses) ? (courses as Course[]) : [];
+  const courseList: Course[] = Array.isArray(courses)
+    ? (courses as Course[])
+    : [];
 
-  // find course by slug
+  // find course by slug (client side)
   const course: Course | undefined = useMemo(() => {
     if (!slug || courseList.length === 0) return undefined;
     return courseList.find((c) => c.slug === slug);
@@ -64,36 +78,55 @@ export default function CoursePage() {
 
   useEffect(() => {
     if (!modulesRef.current) return;
-    const detailsEls = modulesRef.current.querySelectorAll<HTMLDetailsElement>("details");
+    const detailsEls =
+      modulesRef.current.querySelectorAll<HTMLDetailsElement>("details");
     detailsEls.forEach((el) => {
       el.open = expandAll;
     });
   }, [expandAll]);
 
-  // Guard while router not ready
-  if (!slug) return null;
+  // Guard while router not ready (for UI; OG is already handled by ssrOg)
+  if (!router.isReady) {
+    return (
+      <KailashLayout isOpacityEnabled={true}>
+        <div
+          className="flex flex-col"
+          style={{ minHeight: `calc(100vh - ${headerOffset})` }}
+        >
+          {/* simple skeleton or nothing */}
+        </div>
+      </KailashLayout>
+    );
+  }
 
-  // ----- SEO / OG bits (only for course id "0") -----
-  const isPrimaryCourse = course?.id === "0";
+  // ----- SEO / OG bits -----
+  // Prefer server-provided OG (for crawlers), but allow client course to refine if needed.
   const baseUrl =
     process.env.NEXT_PUBLIC_BASE_URL || "https://shivakailash.com";
 
-  const og = isPrimaryCourse && course
-    ? {
-        title: course.title || "Quit porn, attain sexual mastery",
-        description:
-          course.description ||
-          course.titleDescription ||
-          "Break free from porn, master your energy, and transform your life.",
-        url: `${baseUrl}/courses/${course.slug}`,
-        image:
-          "https://shivakailash-courses-images.s3.us-east-1.amazonaws.com/shiva-sr-image.jpg",
-      }
-    : null;
+  const isPrimaryCourse =
+    course?.id === "0" ||
+    (slug === "quit-porn-attain-sexual-mastery" && !course);
+
+  const clientOg: OgMeta | null =
+    isPrimaryCourse && course
+      ? {
+          title: course.title || "Quit porn, attain sexual mastery",
+          description:
+            course.description ||
+            course.titleDescription ||
+            "Break free from porn, master your energy, and transform your life.",
+          url: `${baseUrl}/courses/${course.slug}`,
+          image:
+            "https://shivakailash-courses-images.s3.us-east-1.amazonaws.com/shiva-sr-image.jpg",
+        }
+      : null;
+
+  const og = ssrOg || clientOg;
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      {/* Only render these head tags when course id === "0" */}
+      {/* These OG tags are present on first HTML render thanks to ssrOg */}
       {og && (
         <Head>
           <title key="title">{og.title}</title>
@@ -161,7 +194,10 @@ export default function CoursePage() {
                     Courses
                   </Link>
                   <span>/</span>
-                  <Link href={`/courses/${course.slug}`} className="hover:underline">
+                  <Link
+                    href={`/courses/${course.slug}`}
+                    className="hover:underline"
+                  >
                     {course.title}
                   </Link>
                 </nav>
@@ -227,9 +263,7 @@ export default function CoursePage() {
                   <section>
                     <div className="flex items-center justify-between">
                       <div>
-                        <h2 className="text-lg font-semibold mb-1">
-                          Content
-                        </h2>
+                        <h2 className="text-lg font-semibold mb-1">Content</h2>
                         <div className="text-xs text-black/70">
                           {(course.totalModules ?? 0)} sections •{" "}
                           {(course.totalVideos ?? 0)} lessons
@@ -294,3 +328,33 @@ export default function CoursePage() {
     </KailashLayout>
   );
 }
+
+/**
+ * SSR: provide OG data for crawlers.
+ * This runs on the server, so we don't depend on useShop() here.
+ */
+export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
+  const slug = ctx.params?.slug as string | undefined;
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://shivakailash.com";
+
+  let ssrOg: OgMeta | null = null;
+
+  if (slug === "quit-porn-attain-sexual-mastery") {
+    // You can replace description with a fetch to your course API if desired.
+    ssrOg = {
+      title: "Quit porn, attain sexual mastery",
+      description:
+        "Consists of instructive videos and a workbook that explain the methods and concepts and give you actions to take each step of the way. Learn the fundamentals, daily practices, and mindset shifts for sustainable retention.",
+      url: `${baseUrl}/courses/${slug}`,
+      image:
+        "https://shivakailash-courses-images.s3.us-east-1.amazonaws.com/shiva-sr-image.jpg",
+    };
+  }
+
+  return {
+    props: {
+      ssrOg,
+    },
+  };
+};

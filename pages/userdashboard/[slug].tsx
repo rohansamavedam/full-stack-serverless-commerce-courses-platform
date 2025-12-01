@@ -50,7 +50,9 @@ export default function UserCourseSlug() {
   const [accessDenied, setAccessDenied] = useState(false);
 
   const [expandAll, setExpandAll] = useState(false);
-  const [selectedModuleIdx, setSelectedModuleIdx] = useState<number | null>(null);
+  const [selectedModuleIdx, setSelectedModuleIdx] = useState<number | null>(
+    null
+  );
   const [selectedVideoIdx, setSelectedVideoIdx] = useState<number | null>(null);
 
   const [playerUrl, setPlayerUrl] = useState<string | null>(null);
@@ -108,7 +110,9 @@ export default function UserCourseSlug() {
 
         // If auth failed, redirect to signin with callback to this page
         if (res.status === 401 || res.status === 403) {
-          const callbackUrl = encodeURIComponent(router.asPath || "/userdashboard");
+          const callbackUrl = encodeURIComponent(
+            router.asPath || "/userdashboard"
+          );
           router.replace(`/signin-redirect?callbackUrl=${callbackUrl}`);
           return;
         }
@@ -178,7 +182,9 @@ export default function UserCourseSlug() {
 
         // If auth failed, redirect to signin
         if (res.status === 401 || res.status === 403) {
-          const callbackUrl = encodeURIComponent(router.asPath || "/userdashboard");
+          const callbackUrl = encodeURIComponent(
+            router.asPath || "/userdashboard"
+          );
           router.replace(`/signin-redirect?callbackUrl=${callbackUrl}`);
           return;
         }
@@ -360,6 +366,8 @@ export default function UserCourseSlug() {
               courseId={course.id}
               courseTitle={course.title}
               userEmail={(session?.user?.email as string) || ""}
+              idToken={idToken}
+              apiKey={apiKey}
             />
           </div>
         </aside>
@@ -391,6 +399,8 @@ export default function UserCourseSlug() {
                 courseTitle={course.title}
                 userEmail={(session?.user?.email as string) || ""}
                 compact
+                idToken={idToken}
+                apiKey={apiKey}
               />
             </div>
           </div>
@@ -564,30 +574,86 @@ function PrivateMessageCard({
   courseTitle,
   userEmail,
   compact = false,
+  idToken,
+  apiKey,
 }: {
   courseId: string;
   courseTitle: string;
   userEmail: string;
   compact?: boolean;
+  idToken?: string;
+  apiKey?: string;
 }) {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [hasSent, setHasSent] = useState(false); // true if backend says already sent OR after successful POST
   const [error, setError] = useState<string | null>(null);
+  const [initialLoading, setInitialLoading] = useState(true);
 
-  // one-message soft lock per user+course (client-side)
-  const storageKey = `pm_sent:${courseId}:${userEmail}`;
+  const apiBase = process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH;
 
+  // On mount: check with backend if message already exists
   useEffect(() => {
-    if (typeof window !== "undefined" && userEmail) {
-      const already = window.localStorage.getItem(storageKey);
-      if (already === "1") setSent(true);
+    if (!apiBase || !courseId || !userEmail) {
+      setInitialLoading(false);
+      return;
     }
-  }, [storageKey, userEmail]);
+
+    const run = async () => {
+      try {
+        const url = `${apiBase}/course-private-message?courseId=${encodeURIComponent(
+          courseId
+        )}`;
+
+        const res = await fetch(url, {
+          headers: {
+            "Content-Type": "application/json",
+            ...(apiKey ? { "x-api-key": apiKey } : {}),
+            ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+          },
+        });
+
+        // if API chooses to signal via 409
+        if (res.status === 409) {
+          setHasSent(true);
+          setInitialLoading(false);
+          return;
+        }
+
+        if (!res.ok) {
+          console.warn(
+            "[PM] GET /course-private-message not ok",
+            res.status
+          );
+          setInitialLoading(false);
+          return;
+        }
+
+        const data = (await res.json().catch(() => ({})));
+        // Consider several shapes for "already has message"
+        const has =
+          data?.hasMessage === true ||
+          data?.alreadySent === true ||
+          (data?.item && Object.keys(data.item).length > 0) ||
+          (Array.isArray(data?.items) && data.items.length > 0);
+
+        if (has) {
+          setHasSent(true);
+        }
+      } catch (err) {
+        console.error("[PM] GET error:", err);
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
+    run();
+  }, [apiBase, courseId, userEmail, idToken, apiKey]);
 
   const canSubmit =
+    !initialLoading &&
     !sending &&
-    !sent &&
+    !hasSent &&
     !!userEmail &&
     message.trim().length >= 5 &&
     message.length <= 1500;
@@ -596,30 +662,55 @@ function PrivateMessageCard({
     e.preventDefault();
     if (!canSubmit) return;
 
+    if (!apiBase) {
+      setError("API is not configured. Please try again later.");
+      return;
+    }
+
     setSending(true);
     setError(null);
+
     try {
       const payload = {
-        email: userEmail,
-        message: `[SR Course PM | courseId=${courseId} | title="${courseTitle}"]\n\n${message.trim()}`,
+        courseId,
+        courseTitle,
+        message: message.trim(),
       };
 
-      const res = await fetch("/api/contact", {
+      const res = await fetch(`${apiBase}/course-private-message`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(apiKey ? { "x-api-key": apiKey } : {}),
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
         body: JSON.stringify(payload),
       });
 
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || !body?.ok) {
-        throw new Error(body?.error || "Failed to send message.");
+      const body = (await res.json().catch(() => ({})));
+
+      if (!res.ok || body?.ok === false) {
+        // If backend says this course already has a message, flip into "sent" state
+        if (
+          res.status === 409 ||
+          body?.code === "ALREADY_SENT" ||
+          body?.error === "Message already sent for this course"
+        ) {
+          setHasSent(true);
+          setError(null);
+          return;
+        }
+
+        const msg = body?.error || "Failed to send message.";
+        setError(msg);
+        return;
       }
 
-      setSent(true);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(storageKey, "1");
-      }
+      // once sent successfully, lock it and show the info state
+      setHasSent(true);
+      setError(null);
     } catch (err) {
+      console.error("[PM] POST error:", err);
       setError(err?.message || "Something went wrong. Please try again.");
     } finally {
       setSending(false);
@@ -638,49 +729,48 @@ function PrivateMessageCard({
           <span className="font-medium">3–5 days</span>.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-3 space-y-3">
-          <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
-              Your email
-            </label>
-            <input
-              type="email"
-              value={userEmail}
-              readOnly
-              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 cursor-not-allowed"
-            />
+        {initialLoading ? (
+          <div className="mt-3 text-xs text-gray-500">Checking status…</div>
+        ) : hasSent ? (
+          <div className="mt-3 text-xs text-green-700 bg-green-50 border border-green-100 rounded-md px-3 py-2">
+            You already sent your{" "}
+            <span className="font-semibold">one private message</span> to Shiva
+            for this course. You’ll get a response at <b>{userEmail}</b> in 3–5
+            days.
           </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
-              Your message
-            </label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              maxLength={1500}
-              rows={compact ? 3 : 4}
-              placeholder="Write your private message…"
-              disabled={sent}
-              className={`w-full rounded-md border px-3 py-2 text-sm ${
-                sent
-                  ? "bg-gray-50 border-gray-200 text-gray-400"
-                  : "border-gray-200 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200"
-              }`}
-            />
-            <div className="mt-1 text-[11px] text-gray-500">
-              {message.length}/1500
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-3 space-y-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Your email
+              </label>
+              <input
+                type="email"
+                value={userEmail}
+                readOnly
+                className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 cursor-not-allowed"
+              />
             </div>
-          </div>
 
-          {error && <div className="text-xs text-red-600">{error}</div>}
-
-          {sent ? (
-            <div className="text-xs text-green-700 bg-green-50 border border-green-100 rounded-md px-3 py-2">
-              Message sent! You’ll get a response at <b>{userEmail}</b> in 3–5
-              days. (One message limit reached.)
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Your message
+              </label>
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                maxLength={1500}
+                rows={compact ? 3 : 4}
+                placeholder="Write your private message…"
+                className="w-full rounded-md border px-3 py-2 text-sm border-gray-200 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200"
+              />
+              <div className="mt-1 text-[11px] text-gray-500">
+                {message.length}/1500
+              </div>
             </div>
-          ) : (
+
+            {error && <div className="text-xs text-red-600">{error}</div>}
+
             <button
               type="submit"
               disabled={!canSubmit}
@@ -693,8 +783,8 @@ function PrivateMessageCard({
             >
               {sending ? "Sending…" : "Send private message"}
             </button>
-          )}
-        </form>
+          </form>
+        )}
       </div>
     </div>
   );

@@ -38,8 +38,12 @@ export default function UserCourseSlug() {
   const { data: session, status } = useSession();
   const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
-  const slug = Array.isArray(router.query.slug) ? router.query.slug[0] : router.query.slug;
-  const courseId = Array.isArray(router.query.courseId) ? router.query.courseId[0] : router.query.courseId;
+  const slug = Array.isArray(router.query.slug)
+    ? router.query.slug[0]
+    : router.query.slug;
+  const courseId = Array.isArray(router.query.courseId)
+    ? router.query.courseId[0]
+    : router.query.courseId;
 
   const [loadingCourse, setLoadingCourse] = useState(true);
   const [course, setCourse] = useState<Course | null>(null);
@@ -70,17 +74,30 @@ export default function UserCourseSlug() {
     return `lesson-${n}.mp4`;
   };
 
+  // ---------- Client-side auth guard ----------
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (status === "unauthenticated") {
+      const callbackUrl = encodeURIComponent(router.asPath || "/userdashboard");
+      router.replace(`/signin-redirect?callbackUrl=${callbackUrl}`);
+    }
+  }, [status, router]);
+
   // Fetch course by courseId (protected)
   useEffect(() => {
     const run = async () => {
       if (!slug || !courseId) return;
       if (status === "loading") return;
+      if (status === "unauthenticated") return; // client-side guard will redirect
+
       setLoadingCourse(true);
       setAccessDenied(false);
 
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/course?courseId=${encodeURIComponent(courseId)}`,
+          `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/course?courseId=${encodeURIComponent(
+            courseId
+          )}`,
           {
             headers: {
               ...(apiKey ? { "x-api-key": apiKey } : {}),
@@ -88,15 +105,27 @@ export default function UserCourseSlug() {
             },
           }
         );
-        if (!res.ok) throw new Error("Failed to fetch course");
+
+        // If auth failed, redirect to signin with callback to this page
+        if (res.status === 401 || res.status === 403) {
+          const callbackUrl = encodeURIComponent(router.asPath || "/userdashboard");
+          router.replace(`/signin-redirect?callbackUrl=${callbackUrl}`);
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch course");
+        }
+
         const data = await res.json();
         const fetched: Course =
-          data?.course ?? (typeof data?.body === "string" ? JSON.parse(data.body)?.course : null);
+          data?.course ??
+          (typeof data?.body === "string" ? JSON.parse(data.body)?.course : null);
 
+        // Slug mismatch or no course → true access denial
         if (!fetched || fetched.slug !== slug) {
           setAccessDenied(true);
           setCourse(null);
-          setLoadingCourse(false);
           return;
         }
 
@@ -120,7 +149,7 @@ export default function UserCourseSlug() {
     };
 
     run();
-  }, [slug, courseId, status, idToken, apiKey]);
+  }, [slug, courseId, status, idToken, apiKey, router]);
 
   // Load signed URL for selected lesson (protected)
   useEffect(() => {
@@ -130,6 +159,7 @@ export default function UserCourseSlug() {
         return;
       }
       if (status === "loading") return;
+      if (status === "unauthenticated") return; // client-side guard will redirect
 
       setLoadingVideo(true);
       try {
@@ -145,9 +175,22 @@ export default function UserCourseSlug() {
             },
           }
         );
-        if (!res.ok) throw new Error("Failed to get signed URL");
+
+        // If auth failed, redirect to signin
+        if (res.status === 401 || res.status === 403) {
+          const callbackUrl = encodeURIComponent(router.asPath || "/userdashboard");
+          router.replace(`/signin-redirect?callbackUrl=${callbackUrl}`);
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error("Failed to get signed URL");
+        }
+
         const data = await res.json();
-        const url = data?.url ?? (typeof data?.body === "string" ? JSON.parse(data.body)?.url : null);
+        const url =
+          data?.url ??
+          (typeof data?.body === "string" ? JSON.parse(data.body)?.url : null);
         setPlayerUrl(url || null);
       } catch (e) {
         console.error(e);
@@ -158,7 +201,15 @@ export default function UserCourseSlug() {
     };
 
     loadVideo();
-  }, [course, selectedModuleIdx, selectedVideoIdx, status, idToken, apiKey]);
+  }, [
+    course,
+    selectedModuleIdx,
+    selectedVideoIdx,
+    status,
+    idToken,
+    apiKey,
+    router,
+  ]);
 
   const playLesson = (mIdx: number, vIdx: number) => {
     setSelectedModuleIdx(mIdx);
@@ -167,12 +218,28 @@ export default function UserCourseSlug() {
   };
 
   // ---------- UI STATES ----------
-  if (!slug || status === "loading")
+
+  // If slug is missing or auth status still loading, show spinner
+  if (!slug || status === "loading") {
     return (
       <PageShell headerOffset={headerOffset}>
-        <Centered><LoadingSpinner /></Centered>
+        <Centered>
+          <LoadingSpinner />
+        </Centered>
       </PageShell>
     );
+  }
+
+  // While the client-side auth guard is redirecting, keep something minimal on screen
+  if (status === "unauthenticated") {
+    return (
+      <PageShell headerOffset={headerOffset}>
+        <Centered>
+          <p className="text-sm text-gray-500">Redirecting to sign in…</p>
+        </Centered>
+      </PageShell>
+    );
+  }
 
   if (loadingCourse) {
     return (
@@ -181,8 +248,12 @@ export default function UserCourseSlug() {
           <Breadcrumb />
           <CourseHeaderSkeleton />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-4"><ModuleSkeleton /></div>
-            <div className="lg:col-span-8"><PlayerSkeleton /></div>
+            <div className="lg:col-span-4">
+              <ModuleSkeleton />
+            </div>
+            <div className="lg:col-span-8">
+              <PlayerSkeleton />
+            </div>
           </div>
         </div>
         <Footer />
@@ -195,13 +266,20 @@ export default function UserCourseSlug() {
       <PageShell headerOffset={headerOffset}>
         <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
           <Lock className="h-10 w-10 text-gray-400 mb-3" />
-          <h1 className="text-xl font-semibold mb-2">You don’t have access to this course</h1>
+          <h1 className="text-xl font-semibold mb-2">
+            You don’t have access to this course
+          </h1>
           <p className="text-sm text-gray-600 mb-6 max-w-md">
-            If you believe this is a mistake, make sure you’re signed in with the same email you used to purchase.
+            If you believe this is a mistake, make sure you’re signed in with the
+            same email you used to purchase.
           </p>
           <div className="flex gap-4 items-center">
-            <Link href="/userdashboard" className="underline text-sm">Back to Dashboard</Link>
-            <Link href="/courses" className="underline text-sm">Explore Courses</Link>
+            <Link href="/userdashboard" className="underline text-sm">
+              Back to Dashboard
+            </Link>
+            <Link href="/courses" className="underline text-sm">
+              Explore Courses
+            </Link>
           </div>
         </div>
         <Footer />
@@ -209,12 +287,19 @@ export default function UserCourseSlug() {
     );
   }
 
-  const totalModules = (course.totalModules ?? course.modules?.length ?? 0);
-  const totalVideos = course.totalVideos ?? (course.modules ?? []).reduce((acc, m) => acc + (m.videos?.length ?? 0), 0);
+  const totalModules =
+    course.totalModules ?? course.modules?.length ?? 0;
+  const totalVideos =
+    course.totalVideos ??
+    (course.modules ?? []).reduce(
+      (acc, m) => acc + (m.videos?.length ?? 0),
+      0
+    );
 
   const currentTitle =
     selectedModuleIdx != null && selectedVideoIdx != null
-      ? (course.modules?.[selectedModuleIdx]?.videos?.[selectedVideoIdx]?.title ?? "")
+      ? course.modules?.[selectedModuleIdx]?.videos?.[selectedVideoIdx]?.title ??
+        ""
       : "";
 
   return (
@@ -224,7 +309,9 @@ export default function UserCourseSlug() {
 
         <div className="flex items-center justify-between mt-2">
           <div className="flex flex-col">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{course.title}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+              {course.title}
+            </h1>
             <span className="mt-1 text-xs md:text-sm text-gray-600">
               {totalModules} sections • {totalVideos} lessons
             </span>
@@ -236,7 +323,11 @@ export default function UserCourseSlug() {
             onClick={() => setModulesOpen((s) => !s)}
             aria-label="Toggle modules"
           >
-            {modulesOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+            {modulesOpen ? (
+              <PanelLeftClose className="h-4 w-4" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" />
+            )}
             Modules
           </button>
 
@@ -312,7 +403,9 @@ export default function UserCourseSlug() {
             {currentTitle ? (
               <div className="text-xs md:text-sm text-gray-600 inline-flex items-center gap-2">
                 <Play className="h-3.5 w-3.5" />
-                <span className="truncate max-w-[85vw] md:max-w-none">Now Playing: {currentTitle}</span>
+                <span className="truncate max-w-[85vw] md:max-w-none">
+                  Now Playing: {currentTitle}
+                </span>
               </div>
             ) : (
               <div className="text-xs md:text-sm text-gray-500 inline-flex items-center gap-2">
@@ -328,11 +421,7 @@ export default function UserCourseSlug() {
                 Loading video…
               </div>
             ) : playerUrl ? (
-              <video
-                key={playerUrl}
-                controls
-                className="w-full h-full"
-              >
+              <video key={playerUrl} controls className="w-full h-full">
                 <source src={playerUrl} />
               </video>
             ) : (
@@ -349,10 +438,19 @@ export default function UserCourseSlug() {
 
 /* ---------- Layout primitives ---------- */
 
-function PageShell({ headerOffset, children }: { headerOffset: string; children: React.ReactNode }) {
+function PageShell({
+  headerOffset,
+  children,
+}: {
+  headerOffset: string;
+  children: React.ReactNode;
+}) {
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
+      <div
+        className="flex flex-col"
+        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
+      >
         {children}
       </div>
     </KailashLayout>
@@ -361,7 +459,10 @@ function PageShell({ headerOffset, children }: { headerOffset: string; children:
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-center" style={{ minHeight: "50vh" }}>
+    <div
+      className="flex items-center justify-center"
+      style={{ minHeight: "50vh" }}
+    >
       {children}
     </div>
   );
@@ -370,9 +471,15 @@ function Centered({ children }: { children: React.ReactNode }) {
 function Breadcrumb({ courseTitle }: { courseTitle?: string }) {
   return (
     <div className="text-sm text-gray-600">
-      <Link href="/userdashboard" className="hover:underline">Dashboard</Link>
+      <Link href="/userdashboard" className="hover:underline">
+        Dashboard
+      </Link>
       <span className="mx-2 text-gray-400">/</span>
-      {courseTitle ? <span className="text-gray-800">{courseTitle}</span> : <span>Course</span>}
+      {courseTitle ? (
+        <span className="text-gray-800">{courseTitle}</span>
+      ) : (
+        <span>Course</span>
+      )}
     </div>
   );
 }
@@ -386,19 +493,29 @@ type ModulePanelProps = {
   expandAll: boolean;
 };
 
-const ModulePanel = ({ course, selectedModuleIdx, selectedVideoIdx, onPlay, expandAll }: ModulePanelProps) => {
+const ModulePanel = ({
+  course,
+  selectedModuleIdx,
+  selectedVideoIdx,
+  onPlay,
+  expandAll,
+}: ModulePanelProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!rootRef.current) return;
-    const detailsEls = rootRef.current.querySelectorAll<HTMLDetailsElement>("details");
+    const detailsEls =
+      rootRef.current.querySelectorAll<HTMLDetailsElement>("details");
     detailsEls.forEach((el) => (el.open = expandAll));
   }, [expandAll]);
 
   return (
     <div ref={rootRef} className="space-y-3">
       {(course.modules ?? []).map((m, mIdx) => (
-        <details key={`${m.title}-${mIdx}`} className="group border border-gray-200 rounded-lg bg-white shadow-sm">
+        <details
+          key={`${m.title}-${mIdx}`}
+          className="group border border-gray-200 rounded-lg bg-white shadow-sm"
+        >
           <summary className="cursor-pointer select-none px-4 py-3 flex items-center justify-between">
             <span className="font-medium text-gray-900">{m.title}</span>
             <span className="flex items-center gap-2 text-xs text-gray-500">
@@ -408,16 +525,26 @@ const ModulePanel = ({ course, selectedModuleIdx, selectedVideoIdx, onPlay, expa
           </summary>
           <ul className="px-4 pb-3 pt-1">
             {(m.videos ?? []).map((v, vIdx) => {
-              const isActive = mIdx === selectedModuleIdx && vIdx === selectedVideoIdx;
+              const isActive =
+                mIdx === selectedModuleIdx && vIdx === selectedVideoIdx;
               return (
-                <li key={`${mIdx}-${vIdx}-${v.id ?? v.title}`} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+                <li
+                  key={`${mIdx}-${vIdx}-${v.id ?? v.title}`}
+                  className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+                >
                   <button
                     className={`flex items-center gap-2 text-left text-sm transition ${
-                      isActive ? "text-indigo-700 font-medium" : "text-gray-800 hover:underline"
+                      isActive
+                        ? "text-indigo-700 font-medium"
+                        : "text-gray-800 hover:underline"
                     }`}
                     onClick={() => onPlay(mIdx, vIdx)}
                   >
-                    <Play className={`h-4 w-4 ${isActive ? "fill-indigo-700" : ""}`} />
+                    <Play
+                      className={`h-4 w-4 ${
+                        isActive ? "fill-indigo-700" : ""
+                      }`}
+                    />
                     <span className="truncate">{v.title}</span>
                   </button>
                   <span className="text-xs text-gray-500">{v.duration}</span>
@@ -506,13 +633,16 @@ function PrivateMessageCard({
           Private message to Shiva Kailash Shambho
         </h3>
         <p className="mt-1 text-xs text-gray-600">
-          You can send <span className="font-medium">one</span> private message about this course.
-          You’ll receive a reply directly to your email in <span className="font-medium">3–5 days</span>.
+          You can send <span className="font-medium">one</span> private message
+          about this course. You’ll receive a reply directly to your email in{" "}
+          <span className="font-medium">3–5 days</span>.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-3 space-y-3">
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Your email</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">
+              Your email
+            </label>
             <input
               type="email"
               value={userEmail}
@@ -522,7 +652,9 @@ function PrivateMessageCard({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Your message</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">
+              Your message
+            </label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -541,20 +673,23 @@ function PrivateMessageCard({
             </div>
           </div>
 
-          {error && (
-            <div className="text-xs text-red-600">{error}</div>
-          )}
+          {error && <div className="text-xs text-red-600">{error}</div>}
 
           {sent ? (
             <div className="text-xs text-green-700 bg-green-50 border border-green-100 rounded-md px-3 py-2">
-              Message sent! You’ll get a response at <b>{userEmail}</b> in 3–5 days. (One message limit reached.)
+              Message sent! You’ll get a response at <b>{userEmail}</b> in 3–5
+              days. (One message limit reached.)
             </div>
           ) : (
             <button
               type="submit"
               disabled={!canSubmit}
               className={`inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition
-                ${canSubmit ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-gray-200 text-gray-500 cursor-not-allowed"}`}
+                ${
+                  canSubmit
+                    ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                    : "bg-gray-200 text-gray-500 cursor-not-allowed"
+                }`}
             >
               {sending ? "Sending…" : "Send private message"}
             </button>
@@ -580,7 +715,10 @@ function ModuleSkeleton() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="border border-gray-200 rounded-lg bg-white p-4 shadow-sm">
+        <div
+          key={i}
+          className="border border-gray-200 rounded-lg bg-white p-4 shadow-sm"
+        >
           <div className="animate-pulse space-y-3">
             <div className="h-4 w-40 bg-gray-200 rounded" />
             <div className="space-y-2">
@@ -640,7 +778,9 @@ function MobileDrawer({
             Close
           </button>
         </div>
-        <div className="overflow-y-auto pb-[env(safe-area-inset-bottom)]">{children}</div>
+        <div className="overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+          {children}
+        </div>
       </div>
     </>
   );
@@ -652,7 +792,10 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
   if (!session?.user?.email) {
     const callbackUrl = encodeURIComponent(ctx.resolvedUrl || "/userdashboard");
     return {
-      redirect: { destination: `/signin-redirect?callbackUrl=${callbackUrl}`, permanent: false },
+      redirect: {
+        destination: `/signin-redirect?callbackUrl=${callbackUrl}`,
+        permanent: false,
+      },
     };
   }
   return { props: {} };

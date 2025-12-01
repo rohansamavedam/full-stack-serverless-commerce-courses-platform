@@ -1,6 +1,7 @@
 // pages/courses/[slug].tsx
 import { useRouter } from "next/router";
 import Link from "next/link";
+import Head from "next/head";
 import { useMemo, useEffect, useRef, useState } from "react";
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
@@ -72,8 +73,62 @@ export default function CoursePage() {
   // Guard while router not ready
   if (!slug) return null;
 
+  // ----- SEO / OG bits (only for course id "0") -----
+  const isPrimaryCourse = course?.id === "0";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://shivakailash.com";
+
+  const og = isPrimaryCourse && course
+    ? {
+        title: course.title || "Quit porn, attain sexual mastery",
+        description:
+          course.description ||
+          course.titleDescription ||
+          "Break free from porn, master your energy, and transform your life.",
+        url: `${baseUrl}/courses/${course.slug}`,
+        image:
+          "https://shivakailash-courses-images.s3.us-east-1.amazonaws.com/shiva-sr-image.jpg",
+      }
+    : null;
+
   return (
     <KailashLayout isOpacityEnabled={true}>
+      {/* Only render these head tags when course id === "0" */}
+      {og && (
+        <Head>
+          <title key="title">{og.title}</title>
+          <meta
+            name="description"
+            content={og.description}
+            key="description"
+          />
+          <link rel="canonical" href={og.url} key="canonical" />
+
+          <meta property="og:type" content="product" key="og:type" />
+          <meta property="og:title" content={og.title} key="og:title" />
+          <meta
+            property="og:description"
+            content={og.description}
+            key="og:description"
+          />
+          <meta property="og:url" content={og.url} key="og:url" />
+          <meta property="og:image" content={og.image} key="og:image" />
+
+          <meta
+            name="twitter:card"
+            content="summary_large_image"
+            key="twitter:card"
+          />
+          <meta name="twitter:title" content={og.title} key="twitter:title" />
+          <meta
+            name="twitter:description"
+            content={og.description}
+            key="twitter:description"
+          />
+          <meta name="twitter:image" content={og.image} key="twitter:image" />
+        </Head>
+      )}
+
       <div
         className="flex flex-col"
         style={{ minHeight: `calc(100vh - ${headerOffset})` }}
@@ -137,13 +192,9 @@ export default function CoursePage() {
             {/* ---------- Page content ---------- */}
             <main className="flex-grow px-4 md:px-10 lg:px-20 py-10 text-black">
               <div className="max-w-5xl mx-auto flex flex-col items-center">
-                
                 {/* ---------- Intro Video ---------- */}
                 {course.introVideoUrl && (
-                  <div
-                    id="intro"
-                    className="w-full flex justify-center mb-10"
-                  >
+                  <div id="intro" className="w-full flex justify-center mb-10">
                     <div className="relative w-full max-w-[80%] aspect-video rounded-xl overflow-hidden shadow-md ring-1 ring-black/5 bg-black">
                       <video
                         src={course.introVideoUrl}
@@ -158,7 +209,6 @@ export default function CoursePage() {
                 )}
 
                 <div className="w-full max-w-3xl mt-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-md p-6 sm:p-8">
-
                   {/* ----- About the Course ----- */}
                   {course.description && (
                     <section>
@@ -234,7 +284,6 @@ export default function CoursePage() {
                     </div>
                   </section>
                 </div>
-
               </div>
             </main>
 

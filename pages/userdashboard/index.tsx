@@ -17,11 +17,9 @@ type Course = {
 export default function UserDashboard({
   user,
   courses,
-  authError,
 }: {
   user: { name: string | null; email: string };
   courses: Course[];
-  authError?: boolean;
 }) {
   const { isBannerVisible } = useBanner();
   const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
@@ -47,22 +45,7 @@ export default function UserDashboard({
           <div className="mt-6 border-t border-gray-200" />
 
           {/* Courses */}
-          {authError ? (
-            <div className="flex items-center justify-center h-64">
-              <p className="text-lg text-gray-600">
-                Your session expired.&nbsp;
-                <Link
-                  href={`/signin-redirect?callbackUrl=${encodeURIComponent(
-                    "/userdashboard"
-                  )}`}
-                  className="underline"
-                >
-                  Please sign in again
-                </Link>
-                &nbsp;to load your courses.
-              </p>
-            </div>
-          ) : courses.length === 0 ? (
+          {courses.length === 0 ? (
             <div className="flex items-center justify-center h-64">
               <p className="text-lg text-gray-500">
                 You haven&apos;t purchased a course yet. Explore the{" "}
@@ -115,6 +98,7 @@ export async function getServerSideProps(ctx: any) {
     idToken?: string;
   };
 
+  // If no NextAuth session → redirect to sign-in
   if (!session?.user?.email) {
     const callbackUrl = encodeURIComponent(ctx.resolvedUrl || "/userdashboard");
     return {
@@ -131,7 +115,6 @@ export async function getServerSideProps(ctx: any) {
   )}`;
 
   let courses: Course[] = [];
-  let authError = false;
 
   async function fetchCourses(idToken: string | undefined) {
     return fetch(url, {
@@ -154,6 +137,7 @@ export async function getServerSideProps(ctx: any) {
         ctx.res,
         authOptions
       )) as Session & { idToken?: string };
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       res = await fetchCourses(refreshed?.idToken ?? (session as any).idToken);
     }
@@ -174,7 +158,14 @@ export async function getServerSideProps(ctx: any) {
         }));
       }
     } else if (res.status === 401 || res.status === 403) {
-      authError = true; // drive the proper UI state
+      // Backend still says unauthorized after retry → treat as expired session and redirect
+      const callbackUrl = encodeURIComponent(ctx.resolvedUrl || "/userdashboard");
+      return {
+        redirect: {
+          destination: `/signin-redirect?callbackUrl=${callbackUrl}`,
+          permanent: false,
+        },
+      };
     } else {
       console.error("Failed to fetch user courses:", await res.text());
     }
@@ -189,7 +180,6 @@ export async function getServerSideProps(ctx: any) {
         email,
       },
       courses,
-      authError,
     },
   };
 }

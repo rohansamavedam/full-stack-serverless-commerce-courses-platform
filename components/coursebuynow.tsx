@@ -49,7 +49,7 @@ export default function CourseBuyNow({ course }: CourseBuyNowProps) {
         isProcessing ? "opacity-70 cursor-not-allowed" : ""
       }`}
     >
-      {isProcessing ? "Processing..." : `Get the ${course.title} course`}
+      {isProcessing ? "Processing..." : `Buy Now`}
     </button>
   );
 }

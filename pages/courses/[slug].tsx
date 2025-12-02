@@ -189,17 +189,17 @@ export default function CoursePage({ ssrOg }: Props) {
 
               {/* Title & CTA */}
               <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
-                <h1 className="text-white text-2xl md:text-3xl font-semibold">
+                <h1 className="mt-6 text-white text-2xl md:text-3xl font-semibold">
                   {course.title}
                 </h1>
 
                 {course.titleDescription && (
-                  <p className="text-gray-200/95 max-w-3xl mt-2 text-sm md:text-base">
+                  <p className="text-gray-200/95 max-w-3xl mt-4 text-sm md:text-base">
                     {course.titleDescription}
                   </p>
                 )}
 
-                <div className="mt-2 text-[11px] md:text-xs uppercase tracking-wider text-white/80">
+                <div className="mt-4 text-[11px] md:text-xs uppercase tracking-wider text-white/80">
                   Lifetime Access
                 </div>
 

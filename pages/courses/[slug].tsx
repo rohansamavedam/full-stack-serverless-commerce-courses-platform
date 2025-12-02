@@ -221,14 +221,11 @@ export default function CoursePage({ ssrOg }: Props) {
                         controls
                         className="w-full h-full"
                       />
-                      <div className="absolute top-2 left-2 bg-white/90 text-gray-800 text-[11px] font-medium px-2 py-0.5 rounded">
-                        Preview this course
-                      </div>
                     </div>
                   </div>
                 )}
 
-                <div className="w-full max-w-3xl mt-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-md p-6 sm:p-8">
+                <div className="w-full max-w-3xl mt-2 bg-white/20 backdrop-blur-sm rounded-xl shadow-md p-6 sm:p-8">
                   {/* ----- About the Course ----- */}
                   {course.description && (
                     <section>

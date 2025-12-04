@@ -163,7 +163,7 @@ export default function CoursePage({ ssrOg }: Props) {
         ) : (
           <>
             {/* ---------- Hero banner ---------- */}
-            <section className="relative w-full h-[196px] md:h-[240px]">
+            <section className="relative w-full h-[300px] md:h-[240px]">
               <img
                 src={course.coverImage || "/placeholder.png"}
                 alt={course.title}
@@ -175,21 +175,15 @@ export default function CoursePage({ ssrOg }: Props) {
               <div className="absolute top-4 left-5 z-20 text-xs text-white/90">
                 <nav className="flex items-center space-x-1">
                   <Link href="/courses" className="hover:underline">
-                    Courses
-                  </Link>
-                  <span>/</span>
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="hover:underline"
-                  >
-                    {course.title}
+                    <span aria-hidden>← </span>
+                    Back to Courses
                   </Link>
                 </nav>
               </div>
 
               {/* Title & CTA */}
-              <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
-                <h1 className="mt-6 text-white text-2xl md:text-3xl font-semibold">
+              <div className="mt-2 relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
+                <h1 className="text-white text-2xl md:text-3xl font-semibold">
                   {course.title}
                 </h1>
 

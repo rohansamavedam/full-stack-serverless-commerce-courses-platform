@@ -17,7 +17,7 @@ export default function CourseBuyNow({ course }: CourseBuyNowProps) {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handleCourseCheckout = async () => {
-    if (isProcessing) return; // Prevent multiple clicks
+    if (isProcessing) return;
     setIsProcessing(true);
 
     try {
@@ -32,7 +32,7 @@ export default function CourseBuyNow({ course }: CourseBuyNowProps) {
       }
 
       const data = await response.json();
-      window.location.href = data.url; // Redirect to Stripe Checkout
+      window.location.href = data.url;
     } catch (err) {
       console.error("Checkout failed:", err);
       toast.error("Checkout failed. Please try again.");
@@ -45,11 +45,21 @@ export default function CourseBuyNow({ course }: CourseBuyNowProps) {
     <button
       onClick={handleCourseCheckout}
       disabled={isProcessing}
-      className={`mt-3 inline-flex items-center justify-center rounded-md border border-white/70 px-4 py-2 text-sm text-white hover:bg-white/10 ${
-        isProcessing ? "opacity-70 cursor-not-allowed" : ""
-      }`}
+      className={`
+        mt-2 inline-flex items-center justify-center
+        rounded-md px-6 py-2 text-base font-semibold
+
+        bg-white/30 backdrop-blur-sm
+        border border-white/60
+        text-white
+
+        hover:bg-white/50 hover:border-white
+        transition-all duration-200 shadow-sm
+
+        ${isProcessing ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
+      `}
     >
-      {isProcessing ? "Processing..." : `Buy Now`}
+      {isProcessing ? "Processing..." : "Buy Now"}
     </button>
   );
 }

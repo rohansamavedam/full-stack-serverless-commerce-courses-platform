@@ -36,7 +36,7 @@ export default async function handler(req, res) {
           }),
         },
         success_url: `${req.headers.origin}/course-success?sessionId={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${req.headers.origin}/courses`,
+        cancel_url: `${req.headers.origin}/courses/${course.slug}`,
       });
 
       res.status(200).json({ url: session.url });

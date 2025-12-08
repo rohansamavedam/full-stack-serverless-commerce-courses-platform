@@ -207,7 +207,7 @@ export default function CoursePage({ ssrOg }: Props) {
             <main className="flex-grow px-4 md:px-10 lg:px-20 py-10 text-black">
               <div className="max-w-5xl mx-auto flex flex-col items-center">
                 {/* ---------- Intro Video ---------- */}
-                {course.introVideoUrl && (
+                {/* {course.introVideoUrl && (
                   <div id="intro" className="w-full flex justify-center mb-10">
                     <div className="relative w-full max-w-[80%] aspect-video rounded-xl overflow-hidden shadow-md ring-1 ring-black/5 bg-black">
                       <video
@@ -217,7 +217,7 @@ export default function CoursePage({ ssrOg }: Props) {
                       />
                     </div>
                   </div>
-                )}
+                )} */}
 
                 <div className="w-full max-w-3xl mt-2 bg-white/20 backdrop-blur-sm rounded-xl shadow-md p-6 sm:p-8">
                   {/* ----- About the Course ----- */}

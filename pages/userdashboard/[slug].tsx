@@ -21,8 +21,15 @@ import {
 } from "lucide-react";
 import React from "react";
 
-type Video = { id?: string; title: string; duration?: string };
+type Video = {
+  id?: string;
+  title: string;
+  duration?: string;
+  key?: string; // 👈 NEW: use the actual S3 key from backend when available
+};
+
 type Module = { title: string; totalVideos?: number; videos: Video[] };
+
 type Course = {
   id: string;
   slug: string;
@@ -167,7 +174,20 @@ export default function UserCourseSlug() {
 
       setLoadingVideo(true);
       try {
-        const key = makeLessonKey(course, selectedModuleIdx, selectedVideoIdx);
+        const video =
+          course.modules?.[selectedModuleIdx]?.videos?.[selectedVideoIdx];
+
+        if (!video) {
+          setPlayerUrl(null);
+          setLoadingVideo(false);
+          return;
+        }
+
+        // 👇 IMPORTANT: use the explicit key from backend (e.g. "lesson-0.mp4")
+        // and fall back to the old sequence-based pattern if key is missing.
+        const key =
+          video.key ?? makeLessonKey(course, selectedModuleIdx, selectedVideoIdx);
+
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SHIVA_KAILASH_API_PATH}/courseplay?courseId=${encodeURIComponent(
             course.id

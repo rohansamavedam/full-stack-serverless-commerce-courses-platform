@@ -1,25 +1,38 @@
 import KailashLayout from "@/components/kailashlayout";
-import { useState } from "react";
-import { toast } from "react-toastify";
 import Footer from "@/components/footer";
 import { useBanner } from "@/context/bannerContext";
+import Head from "next/head";
+import type { GetServerSideProps } from "next";
+import { useState } from "react";
+import { toast } from "react-toastify";
 
-export default function DonatePage() {
+type OgMeta = {
+  title: string;
+  description: string;
+  url: string;
+  image: string;
+};
+
+type Props = {
+  ssrOg: OgMeta;
+};
+
+export default function DonatePage({ ssrOg }: Props) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+
   const { isBannerVisible } = useBanner();
   const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   const handleAmountChange = (e) => {
-    const value = e.target.value;
-    setAmount(value);
+    setAmount(e.target.value);
   };
 
   const handleDonate = async () => {
-    if (isProcessing || !amount || parseFloat(amount) <= 0) return; // Prevent invalid or duplicate submissions
+    if (isProcessing || !amount || parseFloat(amount) <= 0) return;
 
-    setIsProcessing(true); // Start loading state
+    setIsProcessing(true);
 
     try {
       const response = await fetch("/api/donate_checkout_sessions", {
@@ -33,25 +46,58 @@ export default function DonatePage() {
       }
 
       const data = await response.json();
-      window.location.href = data.url; // Redirect to Stripe hosted page
+      window.location.href = data.url;
     } catch (error) {
       console.error("Error during donation:", error);
       toast.error("Donation failed. Please try again.");
     } finally {
-      setIsProcessing(false); // End loading state
+      setIsProcessing(false);
     }
   };
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
+      {/* OG tags rendered on first HTML response (SSR) */}
+      <Head>
+        <title key="title">{ssrOg.title}</title>
+        <meta name="description" content={ssrOg.description} key="description" />
+        <link rel="canonical" href={ssrOg.url} key="canonical" />
+
+        <meta property="og:type" content="website" key="og:type" />
+        <meta property="og:title" content={ssrOg.title} key="og:title" />
+        <meta
+          property="og:description"
+          content={ssrOg.description}
+          key="og:description"
+        />
+        <meta property="og:url" content={ssrOg.url} key="og:url" />
+        <meta property="og:image" content={ssrOg.image} key="og:image" />
+
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+          key="twitter:card"
+        />
+        <meta name="twitter:title" content={ssrOg.title} key="twitter:title" />
+        <meta
+          name="twitter:description"
+          content={ssrOg.description}
+          key="twitter:description"
+        />
+        <meta name="twitter:image" content={ssrOg.image} key="twitter:image" />
+      </Head>
+
+      <div
+        className="flex flex-col"
+        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
+      >
         {/* Main Content */}
         <div className="flex-grow px-4 py-12">
           <div className="w-full sm:w-3/4 md:w-2/3 lg:w-1/2 xl:w-1/3 mx-auto bg-white p-6 rounded-lg shadow-lg">
             {/* Header */}
             <div className="flex items-center mb-6">
               <img
-                src="/shivakailash.jpg" // Replace with the actual image URL
+                src="/shivakailash.jpg"
                 alt="Shiva Shambho"
                 className="w-12 h-12 rounded-full"
               />
@@ -65,7 +111,9 @@ export default function DonatePage() {
             <div className="space-y-6">
               {/* You Send */}
               <div>
-                <label className="block text-sm font-bold text-gray-600">You Send</label>
+                <label className="block text-sm font-bold text-gray-600">
+                  You Send
+                </label>
                 <div className="flex items-center mt-1">
                   <input
                     value={amount}
@@ -85,7 +133,7 @@ export default function DonatePage() {
                   placeholder="Write a note..."
                   className="w-full border border-gray-300 px-3 py-2 rounded-lg"
                   rows={3}
-                ></textarea>
+                />
               </div>
 
               {/* Actions */}
@@ -103,8 +151,31 @@ export default function DonatePage() {
             </div>
           </div>
         </div>
+
         <Footer />
       </div>
     </KailashLayout>
   );
 }
+
+/**
+ * SSR: Provide OG data for crawlers/social previews.
+ */
+export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://shivakailash.com";
+
+  // If this page is /donate, ctx.resolvedUrl is usually "/donate"
+  const path = ctx.resolvedUrl?.split("?")[0] || "/donate";
+
+  const ssrOg: OgMeta = {
+    title: "Donate to Shiva Kailash Shambho",
+    description:
+      "Support Shiva Kailash Shambho",
+    url: `${baseUrl}${path}`,
+    image:
+      "https://shivakailash-images.s3.us-east-1.amazonaws.com/shivakailash.jpg",
+  };
+
+  return { props: { ssrOg } };
+};

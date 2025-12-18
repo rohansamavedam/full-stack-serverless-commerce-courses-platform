@@ -5,6 +5,7 @@ import Head from "next/head";
 import type { GetServerSideProps } from "next";
 import { useState } from "react";
 import { toast } from "react-toastify";
+import type React from "react";
 
 type OgMeta = {
   title: string;
@@ -25,7 +26,7 @@ export default function DonatePage({ ssrOg }: Props) {
   const { isBannerVisible } = useBanner();
   const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
-  const handleAmountChange = (e) => {
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAmount(e.target.value);
   };
 
@@ -88,65 +89,91 @@ export default function DonatePage({ ssrOg }: Props) {
       </Head>
 
       <div
-        className="flex flex-col"
+        className="flex flex-col bg-gradient-to-b from-slate-50 via-indigo-50/30 to-slate-50"
         style={{ minHeight: `calc(100vh - ${headerOffset})` }}
       >
         {/* Main Content */}
-        <div className="flex-grow px-4 py-12">
-          <div className="w-full sm:w-3/4 md:w-2/3 lg:w-1/2 xl:w-1/3 mx-auto bg-white p-6 rounded-lg shadow-lg">
-            {/* Header */}
-            <div className="flex items-center mb-6">
-              <img
-                src="/shivakailash.jpg"
-                alt="Shiva Shambho"
-                className="w-12 h-12 rounded-full"
-              />
-              <div className="ml-3">
-                <h1 className="text-lg font-bold">Shiva Shambho</h1>
-                <p className="text-sm text-gray-500">@ShivaShambhoKailash</p>
-              </div>
-            </div>
-
-            {/* Donation Form */}
-            <div className="space-y-6">
-              {/* You Send */}
-              <div>
-                <label className="block text-sm font-bold text-gray-600">
-                  You Send
-                </label>
-                <div className="flex items-center mt-1">
-                  <input
-                    value={amount}
-                    onChange={handleAmountChange}
-                    placeholder="0.00"
-                    className="w-full border border-gray-300 px-3 py-2 rounded-lg text-xl font-semibold"
+        <div className="flex-grow px-4 py-12 flex items-center justify-center">
+          <div className="w-full max-w-[500px] mx-auto">
+            <div className="bg-white/95 backdrop-blur-sm border border-slate-100 shadow-2xl rounded-2xl p-8">
+              {/* Header */}
+              <div className="flex items-center mb-6">
+                <div className="relative">
+                  <img
+                    src="https://shivakailash-images.s3.us-east-1.amazonaws.com/shivakailash.jpg"
+                    alt="Shiva Shambho"
+                    className="w-24 h-24 rounded-full object-cover ring-2 ring-indigo-100 shadow-md"
                   />
-                  <span className="ml-2 text-gray-500 text-lg">USD</span>
+                </div>
+                <div className="ml-4">
+                  <h1 className="text-xl font-semibold text-slate-900">
+                    Support Shiva Kailash Shambho
+                  </h1>
+                  <p className="text-sm text-gray-500">@ShivaKailashShambho</p>
                 </div>
               </div>
 
-              {/* Note */}
-              <div>
-                <textarea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Write a note..."
-                  className="w-full border border-gray-300 px-3 py-2 rounded-lg"
-                  rows={3}
-                />
-              </div>
+              {/* Donation Form */}
+              <div className="space-y-6 mt-4">
+                {/* You Send */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700">
+                    You Send
+                  </label>
+                  <div className="flex items-center mt-2">
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="1"
+                      value={amount}
+                      onChange={handleAmountChange}
+                      placeholder="E.g. 999.99"
+                      className="w-full border border-gray-300 px-3 py-2 rounded-lg text-xl font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                    <span className="ml-2 text-gray-500 text-base font-medium">
+                      USD
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-400">
+                    Enter any amount.
+                  </p>
+                </div>
 
-              {/* Actions */}
-              <div className="flex justify-between items-center">
-                <button
-                  onClick={handleDonate}
-                  className={`bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 disabled:opacity-50 ${
-                    isProcessing ? "cursor-not-allowed" : ""
-                  }`}
-                  disabled={!amount || parseFloat(amount) <= 0 || isProcessing}
-                >
-                  {isProcessing ? "Processing..." : "Donate"}
-                </button>
+                {/* Note */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">
+                    Note (optional)
+                  </label>
+                  <textarea
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Share a message…"
+                    className="w-full border border-gray-300 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    rows={3}
+                  />
+                </div>
+
+                {/* Actions */}
+                <div className="space-y-3">
+                  <button
+                    onClick={handleDonate}
+                    className={`w-full inline-flex justify-center items-center bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition ${
+                      isProcessing ? "cursor-not-allowed" : ""
+                    }`}
+                    disabled={
+                      !amount || parseFloat(amount) <= 0 || isProcessing
+                    }
+                  >
+                    {isProcessing ? "Processing..." : "Support"}
+                  </button>
+
+                  <p className="flex items-center justify-center text-[11px] text-gray-500">
+                    <span className="mr-1" aria-hidden>
+                      🔒
+                    </span>
+                    Payments are processed securely by Stripe.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -165,13 +192,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const baseUrl =
     process.env.NEXT_PUBLIC_BASE_URL || "https://shivakailash.com";
 
-  // If this page is /donate, ctx.resolvedUrl is usually "/donate"
   const path = ctx.resolvedUrl?.split("?")[0] || "/donate";
 
   const ssrOg: OgMeta = {
     title: "Donate to Shiva Kailash Shambho",
-    description:
-      "Support Shiva Kailash Shambho",
+    description: "Support Shiva Kailash Shambho.",
     url: `${baseUrl}${path}`,
     image:
       "https://shivakailash-images.s3.us-east-1.amazonaws.com/shivakailash.jpg",

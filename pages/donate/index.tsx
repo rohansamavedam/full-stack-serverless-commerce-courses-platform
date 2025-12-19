@@ -107,7 +107,7 @@ export default function DonatePage({ ssrOg }: Props) {
                 </div>
                 <div className="ml-4">
                   <h1 className="text-xl font-semibold text-slate-900">
-                    Support Shiva Kailash Shambho
+                    Shiva Kailash Shambho
                   </h1>
                   <p className="text-sm text-gray-500">@ShivaKailashShambho</p>
                 </div>

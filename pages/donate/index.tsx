@@ -164,10 +164,10 @@ export default function DonatePage({ ssrOg }: Props) {
                       !amount || parseFloat(amount) <= 0 || isProcessing
                     }
                   >
-                    {isProcessing ? "Processing..." : "Support"}
+                    {isProcessing ? "Processing..." : "Donate"}
                   </button>
 
-                  <p className="flex items-center justify-center text-[11px] text-gray-500">
+                  <p className="flex items-center justify-center text-[14px] text-gray-500">
                     <span className="mr-1" aria-hidden>
                       🔒
                     </span>

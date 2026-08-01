@@ -47,26 +47,6 @@ export default function About() {
               </div>
             </div>
 
-            {/* Krishna */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              <div className="relative w-full h-64">
-                <Image
-                  src="https://shivakailash-coaching-images.s3.us-east-1.amazonaws.com/uploads/rohusized.jpg"
-                  alt="Krishna"
-                  fill
-                  className="rounded shadow-md object-cover"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-              </div>
-              <div className="md:col-span-2 flex flex-col justify-center">
-                <h1 className="text-2xl font-bold mb-4">Rohan</h1>
-                <p className="text-gray-700 leading-relaxed">
-                 Rohan built this website. He met Shiva in Nepal, and the two spent significant time together 
-                 exploring spirituality, yoga, and mysticism. 
-                </p>
-              </div>
-            </div>
-
             {/* Social Links Section */}
             <div className="mt-8 p-6">
               <h2 className="text-xl font-bold mb-4 text-center">Connect</h2>

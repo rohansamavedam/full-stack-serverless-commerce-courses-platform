@@ -89,7 +89,7 @@ export default function DonatePage({ ssrOg }: Props) {
       </Head>
 
       <div
-        className="flex flex-col bg-gradient-to-b from-slate-50 via-indigo-50/30 to-slate-50"
+        className="flex flex-col"
         style={{ minHeight: `calc(100vh - ${headerOffset})` }}
       >
         {/* Main Content */}

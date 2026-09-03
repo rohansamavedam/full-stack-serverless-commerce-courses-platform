@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { SITE_FEATURES } from "@/config/siteFeatures";
 
 const ShopContext = createContext();
 
@@ -123,11 +124,11 @@ export const ShopProvider = ({ children }) => {
     }
   };
 
-  // Fetch products, videos, and coachings when the provider mounts
+  // Keep deprecated catalog code available without loading it on the public site.
   useEffect(() => {
     fetchProducts();
-    fetchCoachings();
-    fetchCourses();
+    if (SITE_FEATURES.coaching) fetchCoachings();
+    if (SITE_FEATURES.courses) fetchCourses();
   }, []);
 
   return (

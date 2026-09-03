@@ -2,11 +2,36 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
+import { SITE_FEATURES } from "@/config/siteFeatures";
+
+function CustomerAuthControls() {
+  const { data: session, status } = useSession();
+
+  if (status === "loading") return null;
+
+  return session ? (
+    <>
+      <Link href="/userdashboard" className="text-sm">
+        My Account
+      </Link>
+      <p>|</p>
+      <button onClick={() => signOut({ callbackUrl: "/" })} className="text-sm">
+        Sign Out
+      </button>
+    </>
+  ) : (
+    <button
+      onClick={() => signIn("cognito", { callbackUrl: "/userdashboard" })}
+      className="text-sm"
+    >
+      Sign In
+    </button>
+  );
+}
 
 export default function Navbar() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { data: session, status } = useSession();
 
   const isActive = (path: string) => {
     if (path === "/") {
@@ -37,18 +62,24 @@ export default function Navbar() {
           <Link href="/about" className={isActive("/about") + " text-md"}>
             About
           </Link>
-          <Link href="/consultation" className={isActive("/consultation") + " text-md"}>
-            Coaching
-          </Link>
-          <Link href="/courses" className={isActive("/courses") + " text-md"}>
-            Courses
-          </Link>
+          {SITE_FEATURES.coaching && (
+            <Link href="/consultation" className={isActive("/consultation") + " text-md"}>
+              Coaching
+            </Link>
+          )}
+          {SITE_FEATURES.courses && (
+            <Link href="/courses" className={isActive("/courses") + " text-md"}>
+              Courses
+            </Link>
+          )}
           <Link href="/donate" className={isActive("/donate") + " text-md"}>
             Donate
           </Link>
-          <Link href="/events" className={isActive("/events") + " text-md"}>
-            Events
-          </Link>
+          {SITE_FEATURES.events && (
+            <Link href="/events" className={isActive("/events") + " text-md"}>
+              Events
+            </Link>
+          )}
           <Link href="/shop" className={isActive("/shop") + " text-md"}>
             Shop
           </Link>
@@ -57,21 +88,7 @@ export default function Navbar() {
         {/* Right: Auth + Burger Menu */}
         <div className="flex items-center space-x-4 font-futura-light">
           {/* Auth Button */}
-          {status === "loading" ? null : session ? (
-            <>
-              <Link href="/userdashboard" className="text-sm">
-                My Account 
-              </Link>
-              <p>|</p>
-              <button onClick={() => signOut({ callbackUrl: "/" })} className="text-sm">
-                Sign Out
-              </button>
-            </>
-          ) : (
-            <button onClick={() => signIn("cognito", { callbackUrl: "/userdashboard" })} className="text-sm">
-              Sign In
-            </button>
-          )}
+          {SITE_FEATURES.customerSignIn && <CustomerAuthControls />}
 
           {/* Burger Menu */}
           <button
@@ -89,18 +106,24 @@ export default function Navbar() {
           <Link href="/about" className={isActive("/about")}>
             About
           </Link>
-          <Link href="/consultation" className={isActive("/consultation")}>
-            Coaching
-          </Link>
-          <Link href="/courses" className={isActive("/courses")}>
-            Courses
-          </Link>
+          {SITE_FEATURES.coaching && (
+            <Link href="/consultation" className={isActive("/consultation")}>
+              Coaching
+            </Link>
+          )}
+          {SITE_FEATURES.courses && (
+            <Link href="/courses" className={isActive("/courses")}>
+              Courses
+            </Link>
+          )}
           <Link href="/donate" className={isActive("/donate")}>
             Donate
           </Link>
-          <Link href="/events" className={isActive("/events")}>
-            Events
-          </Link>
+          {SITE_FEATURES.events && (
+            <Link href="/events" className={isActive("/events")}>
+              Events
+            </Link>
+          )}
           <Link href="/shop" className={isActive("/shop")}>
             Shop
           </Link>

@@ -3,7 +3,6 @@ import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
-import { useBanner } from "@/context/bannerContext";
 import LoadingSpinner from "@/components/loadingspinner";
 import Link from "next/link";
 import type { GetServerSideProps } from "next";
@@ -41,9 +40,7 @@ type Course = {
 
 export default function UserCourseSlug() {
   const router = useRouter();
-  const { isBannerVisible } = useBanner();
   const { data: session, status } = useSession();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   const slug = Array.isArray(router.query.slug)
     ? router.query.slug[0]
@@ -248,7 +245,7 @@ export default function UserCourseSlug() {
   // If slug is missing or auth status still loading, show spinner
   if (!slug || status === "loading") {
     return (
-      <PageShell headerOffset={headerOffset}>
+      <PageShell>
         <Centered>
           <LoadingSpinner />
         </Centered>
@@ -259,7 +256,7 @@ export default function UserCourseSlug() {
   // While the client-side auth guard is redirecting, keep something minimal on screen
   if (status === "unauthenticated") {
     return (
-      <PageShell headerOffset={headerOffset}>
+      <PageShell>
         <Centered>
           <p className="text-sm text-gray-500">Redirecting to sign in…</p>
         </Centered>
@@ -269,7 +266,7 @@ export default function UserCourseSlug() {
 
   if (loadingCourse) {
     return (
-      <PageShell headerOffset={headerOffset}>
+      <PageShell>
         <div className="px-4 md:px-8 lg:px-12 pt-6 space-y-6">
           <Breadcrumb />
           <CourseHeaderSkeleton />
@@ -289,7 +286,7 @@ export default function UserCourseSlug() {
 
   if (accessDenied || !course) {
     return (
-      <PageShell headerOffset={headerOffset}>
+      <PageShell>
         <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
           <Lock className="h-10 w-10 text-gray-400 mb-3" />
           <h1 className="text-xl font-semibold mb-2">
@@ -329,7 +326,7 @@ export default function UserCourseSlug() {
       : "";
 
   return (
-    <PageShell headerOffset={headerOffset}>
+    <PageShell>
       <div className="px-4 md:px-8 lg:px-12 pt-6">
         <Breadcrumb courseTitle={course.title} />
 
@@ -468,19 +465,10 @@ export default function UserCourseSlug() {
 
 /* ---------- Layout primitives ---------- */
 
-function PageShell({
-  headerOffset,
-  children,
-}: {
-  headerOffset: string;
-  children: React.ReactNode;
-}) {
+function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div
-        className="flex flex-col"
-        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-      >
+      <div className="flex flex-1 flex-col">
         {children}
       </div>
     </KailashLayout>

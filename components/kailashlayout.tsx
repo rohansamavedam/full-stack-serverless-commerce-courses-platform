@@ -1,25 +1,34 @@
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 
-const KailashLayout = ({ children, isOpacityEnabled }) => {
+const KailashLayout = ({
+  children,
+  isOpacityEnabled,
+}: {
+  children: ReactNode;
+  isOpacityEnabled: boolean;
+}) => {
   return (
-    <div>
-      {/* Background Image */}
-      <div className="fixed inset-0 -z-20">
-        <Image
-          src="/kailash.jpeg" // Replace with your image path
-          alt="Mount Kailash"
-          layout="fill"
-          objectFit="cover"
-          quality={100}
-          priority
-        />
+    <div className="flex flex-1 flex-col">
+      <div
+        className="kailash-background pointer-events-none inset-x-0 top-0 -z-20"
+        data-shaded={isOpacityEnabled}
+      >
+        <div className="kailash-background-image relative">
+          <Image
+            src="/kailash.jpeg"
+            alt="Mount Kailash"
+            fill
+            className="object-cover"
+            sizes="100vw"
+            preload
+          />
+          {isOpacityEnabled && (
+            <div className="absolute inset-0 bg-white/45" />
+          )}
+        </div>
       </div>
-      {/* Semi-Transparent Overlay */}
-      {isOpacityEnabled && (
-        <div className="fixed inset-0 bg-white bg-opacity-45 -z-10"></div>
-      )}
-      {/* Content */}
-      <div className="relative z-10">
+      <div className="relative z-10 flex flex-1 flex-col">
         {children}
       </div>
     </div>

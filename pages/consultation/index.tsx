@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import LoadingSpinner from '@/components/loadingspinner';
 import Footer from '@/components/footer';
 import KailashLayout from '@/components/kailashlayout';
-import { useBanner } from '@/context/bannerContext';
 
 // Function to generate slug from coaching title
 const generateSlug = (title) => title.toLowerCase().replace(/\s+/g, '-');
@@ -13,8 +12,6 @@ export default function Coaching() {
   const { coachings } = useShop();
   const [isLoading, setIsLoading] = useState(true);
   const [sortedCoachings, setSortedCoachings] = useState([]);
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   useEffect(() => {
     if (coachings.length) {
@@ -39,7 +36,7 @@ export default function Coaching() {
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
+      <div className="flex flex-1 flex-col">
         {/* Main Content */}
         <div className="flex-grow px-20 py-10">
           {isLoading ? (

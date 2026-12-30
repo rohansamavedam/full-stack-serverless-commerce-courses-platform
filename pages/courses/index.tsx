@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import LoadingSpinner from "@/components/loadingspinner";
 import Footer from "@/components/footer";
 import KailashLayout from "@/components/kailashlayout";
-import { useBanner } from "@/context/bannerContext";
 import { useShop } from "@/context/shopContext";
 
 type Course = {
@@ -21,8 +20,6 @@ export default function Courses() {
   const { courses } = useShop(); // ← from your ShopProvider
   const [isLoading, setIsLoading] = useState(true);
   const [sortedCourses, setSortedCourses] = useState<Course[]>([]);
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   // keep a ref to the timer so we can clear it
   const emptyGraceTimer = useRef<NodeJS.Timeout | null>(null);
@@ -82,10 +79,7 @@ export default function Courses() {
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div
-        className="flex flex-col"
-        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-      >
+      <div className="flex flex-1 flex-col">
         <div className="flex-grow px-20 py-10">
           {isLoading ? (
             <div className="flex items-center justify-center h-64">

@@ -2,12 +2,8 @@
 import { useState } from "react";
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
-import { useBanner } from "@/context/bannerContext";
 
 export default function Contact() {
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
-
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -37,7 +33,7 @@ export default function Contact() {
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
+      <div className="flex flex-1 flex-col">
         <main className="flex-grow flex justify-center px-4 md:px-10 lg:px-20 py-10">
           <div className="w-full max-w-2xl">
             <form onSubmit={onSubmit} className="rounded-xl border border-gray-200 bg-white shadow-sm p-6 md:p-8 space-y-5">

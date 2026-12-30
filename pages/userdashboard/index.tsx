@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
-import { useBanner } from "@/context/bannerContext";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import Link from "next/link";
@@ -21,16 +20,11 @@ export default function UserDashboard({
   user: { name: string | null; email: string };
   courses: Course[];
 }) {
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
   const imgFor = (c: Course) => c.productImage || "/placeholder.png";
 
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div
-        className="flex flex-col"
-        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-      >
+      <div className="flex flex-1 flex-col">
         {/* Main Content */}
         <div className="flex-grow px-20 py-10">
           {/* Greeting */}

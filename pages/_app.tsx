@@ -88,9 +88,13 @@ export default function App({ Component, pageProps }: AppProps) {
                 });
               `}
           </Script>
-          {!isHomePage && <Banner />}
-          <Navbar />
-          <Component {...pageProps} />
+          <div className="site-shell flex flex-col">
+            <div className="shrink-0">
+              {!isHomePage && <Banner />}
+              <Navbar />
+            </div>
+            <Component {...pageProps} />
+          </div>
           <ToastContainer />
         </BannerProvider>
       </ShopProvider>

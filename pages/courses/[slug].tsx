@@ -5,7 +5,6 @@ import Head from "next/head";
 import { useMemo, useEffect, useRef, useState } from "react";
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
-import { useBanner } from "@/context/bannerContext";
 import { useShop } from "@/context/shopContext";
 import CourseBuyNow from "@/components/coursebuynow";
 import type { GetServerSideProps } from "next";
@@ -51,8 +50,6 @@ type Props = {
 export default function CoursePage({ ssrOg }: Props) {
   const router = useRouter();
   const { courses } = useShop();
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   // slug from route (client side)
   const slugParam = router.query.slug;
@@ -89,10 +86,7 @@ export default function CoursePage({ ssrOg }: Props) {
   if (!router.isReady) {
     return (
       <KailashLayout isOpacityEnabled={true}>
-        <div
-          className="flex flex-col"
-          style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-        >
+        <div className="flex flex-1 flex-col">
           {/* simple skeleton or nothing */}
         </div>
       </KailashLayout>
@@ -146,10 +140,7 @@ export default function CoursePage({ ssrOg }: Props) {
         </Head>
       )}
 
-      <div
-        className="flex flex-col"
-        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-      >
+      <div className="flex flex-1 flex-col">
         {!course ? (
           <div className="px-6 md:px-20 py-10">
             <p>Course not found.</p>

@@ -2,16 +2,26 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
+import { Menu, X } from "lucide-react";
 import { SITE_FEATURES } from "@/config/siteFeatures";
 
-function CustomerAuthControls() {
+const navigationLinks = [
+  { href: "/about", label: "About", enabled: true },
+  { href: "/consultation", label: "Coaching", enabled: SITE_FEATURES.coaching },
+  { href: "/courses", label: "Courses", enabled: SITE_FEATURES.courses },
+  { href: "/donate", label: "Donate", enabled: true },
+  { href: "/events", label: "Events", enabled: SITE_FEATURES.events },
+  { href: "/shop", label: "Shop", enabled: true },
+].filter(({ enabled }) => enabled);
+
+function CustomerAuthControls({ onNavigate }: { onNavigate: () => void }) {
   const { data: session, status } = useSession();
 
   if (status === "loading") return null;
 
   return session ? (
     <>
-      <Link href="/userdashboard" className="text-sm">
+      <Link href="/userdashboard" className="text-sm" onClick={onNavigate}>
         My Account
       </Link>
       <p>|</p>
@@ -32,6 +42,7 @@ function CustomerAuthControls() {
 export default function Navbar() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = () => setIsMenuOpen(false);
 
   const isActive = (path: string) => {
     if (path === "/") {
@@ -52,83 +63,57 @@ export default function Navbar() {
             src="/shivakailash.jpg"
             className="rounded-md"
           />
-          <Link href="/" className={isActive("/")}>
+          <Link href="/" className={isActive("/")} onClick={closeMenu}>
             Shiva Kailash Shambho
           </Link>
         </div>
 
         {/* Center: Navigation Links */}
         <div className="hidden lg:flex space-x-6 ml-[-160px] font-futura-light">
-          <Link href="/about" className={isActive("/about") + " text-md"}>
-            About
-          </Link>
-          {SITE_FEATURES.coaching && (
-            <Link href="/consultation" className={isActive("/consultation") + " text-md"}>
-              Coaching
+          {navigationLinks.map(({ href, label }) => (
+            <Link key={href} href={href} className={isActive(href)} onClick={closeMenu}>
+              {label}
             </Link>
-          )}
-          {SITE_FEATURES.courses && (
-            <Link href="/courses" className={isActive("/courses") + " text-md"}>
-              Courses
-            </Link>
-          )}
-          <Link href="/donate" className={isActive("/donate") + " text-md"}>
-            Donate
-          </Link>
-          {SITE_FEATURES.events && (
-            <Link href="/events" className={isActive("/events") + " text-md"}>
-              Events
-            </Link>
-          )}
-          <Link href="/shop" className={isActive("/shop") + " text-md"}>
-            Shop
-          </Link>
+          ))}
         </div>
 
         {/* Right: Auth + Burger Menu */}
-        <div className="flex items-center space-x-4 font-futura-light">
+        <div className="flex shrink-0 items-center space-x-4 font-futura-light">
           {/* Auth Button */}
-          {SITE_FEATURES.customerSignIn && <CustomerAuthControls />}
+          {SITE_FEATURES.customerSignIn && <CustomerAuthControls onNavigate={closeMenu} />}
 
           {/* Burger Menu */}
           <button
-            className="lg:hidden text-gray-800"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            type="button"
+            className="flex size-11 items-center justify-center rounded-md text-gray-800 lg:hidden"
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setIsMenuOpen((open) => !open)}
           >
-            ☰
+            {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
         </div>
       </nav>
 
       {/* Dropdown Menu for Small Screens */}
-      {isMenuOpen && (
-        <div className="flex flex-col items-center py-4 lg:hidden space-y-2 font-futura-light">
-          <Link href="/about" className={isActive("/about")}>
-            About
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        hidden={!isMenuOpen}
+        className="py-4 font-futura-light lg:hidden"
+      >
+        {navigationLinks.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className={`flex min-h-11 items-center justify-center px-3 py-2 ${isActive(href)}`}
+            onClick={closeMenu}
+          >
+            {label}
           </Link>
-          {SITE_FEATURES.coaching && (
-            <Link href="/consultation" className={isActive("/consultation")}>
-              Coaching
-            </Link>
-          )}
-          {SITE_FEATURES.courses && (
-            <Link href="/courses" className={isActive("/courses")}>
-              Courses
-            </Link>
-          )}
-          <Link href="/donate" className={isActive("/donate")}>
-            Donate
-          </Link>
-          {SITE_FEATURES.events && (
-            <Link href="/events" className={isActive("/events")}>
-              Events
-            </Link>
-          )}
-          <Link href="/shop" className={isActive("/shop")}>
-            Shop
-          </Link>
-        </div>
-      )}
+        ))}
+      </nav>
     </header>
   );
 }

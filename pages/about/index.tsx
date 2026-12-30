@@ -10,14 +10,11 @@ import {
   FaDiscord,
   FaPaypal,
 } from "react-icons/fa";
-import { useBanner } from "@/context/bannerContext";
 
 export default function About() {
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
   return (
     <KailashLayout isOpacityEnabled={true}>
-      <div className="flex flex-col" style={{ minHeight: `calc(100vh - ${headerOffset})` }}>
+      <div className="flex flex-1 flex-col">
         {/* Main content area (flex-grow) */}
         <div className="flex-grow px-4 py-12">
           {/* Smaller max width */}

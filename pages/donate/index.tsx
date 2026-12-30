@@ -1,6 +1,5 @@
 import KailashLayout from "@/components/kailashlayout";
 import Footer from "@/components/footer";
-import { useBanner } from "@/context/bannerContext";
 import Head from "next/head";
 import type { GetServerSideProps } from "next";
 import { useState } from "react";
@@ -23,8 +22,6 @@ export default function DonatePage({ ssrOg }: Props) {
   const [note, setNote] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const { isBannerVisible } = useBanner();
-  const headerOffset = isBannerVisible ? "141.02px" : "85.02px";
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAmount(e.target.value);
@@ -88,10 +85,7 @@ export default function DonatePage({ ssrOg }: Props) {
         <meta name="twitter:image" content={ssrOg.image} key="twitter:image" />
       </Head>
 
-      <div
-        className="flex flex-col"
-        style={{ minHeight: `calc(100vh - ${headerOffset})` }}
-      >
+      <div className="flex flex-1 flex-col">
         {/* Main Content */}
         <div className="flex-grow px-4 py-12 flex items-center justify-center">
           <div className="w-full max-w-[500px] mx-auto">
